@@ -1,0 +1,466 @@
+{
+ "packet_version": 2,
+ "contributor": {
+  "name": "Example Cousin",
+  "relationship": "EXAMPLE ONLY. Every person, record and event in this file is invented to show the format, including Horatio, who belongs to the demo family of the kit."
+ },
+ "date": "2026-12-23",
+ "index_date": "2026-12-23",
+ "branch": "EXAMPLE ONLY: wife, son and father-in-law of Horatio Quillfeather of the demo family",
+ "anchor": {
+  "tree_ids": [
+   "quillfeather-horatio-1891"
+  ],
+  "note": "Horatio is on the demo tree as a son of Erasmus and Dorothea."
+ },
+ "check": {
+  "mode": "fresh-pass",
+  "summary": "7 claims: 3 confirmed, 2 corrected, 1 not confirmed, 1 wrong, 0 not checked",
+  "claims": [
+   {
+    "n": 1,
+    "about": "tidewell-tabitha-1894",
+    "link": "spouse",
+    "to": "quillfeather-horatio-1891",
+    "claim": "Tabitha Tidewell married Horatio Quillfeather at Halifax on 14 June 1917",
+    "sources": [
+     "ex-marriage-1917"
+    ],
+    "seen_as": "image",
+    "read": "Horatio Quillfeather, 26, bottler ... Tabitha Tidewell, 23",
+    "ties": [
+     "his age",
+     "his work as a bottler",
+     "his parents Erasmus and Dorothea"
+    ],
+    "against": "Looked for another Horatio Quillfeather marrying in Nova Scotia from 1912 to 1925. None.",
+    "verdict": "confirmed",
+    "grade_after": "PROVEN",
+    "correction": ""
+   },
+   {
+    "n": 2,
+    "about": "quillfeather-percival-1919",
+    "link": "father",
+    "to": "quillfeather-horatio-1891",
+    "claim": "Percival Quillfeather, born February 1919, was a son of Horatio Quillfeather",
+    "sources": [
+     "ex-census-1921"
+    ],
+    "seen_as": "image",
+    "read": "Quillfeather, Horatio, head ... Percival, son, 2",
+    "ties": [
+     "street",
+     "wife's name",
+     "Horatio's work"
+    ],
+    "against": "Looked for a second Quillfeather house in Halifax in 1921 with a child of that name. None.",
+    "verdict": "corrected",
+    "grade_after": "PROVEN",
+    "correction": "Born February 1919, not 1920 as first noted."
+   },
+   {
+    "n": 3,
+    "about": "quillfeather-percival-1919",
+    "link": "mother",
+    "to": "tidewell-tabitha-1894",
+    "claim": "His mother was Tabitha Tidewell",
+    "sources": [
+     "ex-census-1921",
+     "ex-marriage-1917"
+    ],
+    "seen_as": "image",
+    "read": "Tabitha, wife, married 4 years, 1 child",
+    "ties": [
+     "married in 1917",
+     "one child born, one living",
+     "same house"
+    ],
+    "against": "No earlier wife of Horatio found.",
+    "verdict": "confirmed",
+    "grade_after": "PROVEN",
+    "correction": ""
+   },
+   {
+    "n": 4,
+    "about": "tidewell-tabitha-1894",
+    "link": "father",
+    "to": "tidewell-gideon-1865",
+    "claim": "Tabitha was a daughter of Gideon Tidewell of Bristol",
+    "sources": [
+     "ex-index-1901"
+    ],
+    "seen_as": "index",
+    "read": "Tidewell, Gideon, 36; Tabitha, dau., 7",
+    "ties": [
+     "her age",
+     "her given name"
+    ],
+    "against": "One other Tabitha Tidewell of the same age is in Bristol in 1901.",
+    "verdict": "not confirmed",
+    "grade_after": "LIKELY",
+    "correction": "Only two facts tie this girl to Horatio's wife."
+   },
+   {
+    "n": 5,
+    "about": "change 1",
+    "link": "change",
+    "to": "",
+    "claim": "Horatio Quillfeather died on 7 November 1952",
+    "sources": [
+     "ex-obit-1952"
+    ],
+    "seen_as": "image",
+    "read": "Horatio Quillfeather ... died Friday at his home",
+    "ties": [
+     "wife Tabitha",
+     "brother Cornelius",
+     "street"
+    ],
+    "against": "No later directory lists him.",
+    "verdict": "corrected",
+    "grade_after": "PROVEN",
+    "correction": "The notice is dated Saturday the 8th, so Friday is the 7th."
+   },
+   {
+    "n": 6,
+    "about": "tidewell-gideon-1865",
+    "link": "father",
+    "to": "",
+    "claim": "Gideon's father was the Rev. Silas Tidewell of Bristol",
+    "sources": [
+     "ex-tree"
+    ],
+    "seen_as": "index",
+    "read": "Rev. Silas Tidewell, children not listed",
+    "ties": [],
+    "against": "His will of 1890 names three daughters and no son.",
+    "verdict": "wrong",
+    "grade_after": "",
+    "correction": ""
+   },
+   {
+    "n": 7,
+    "about": "quillfeather-percival-1919",
+    "link": "death",
+    "to": "",
+    "claim": "Percival Quillfeather died in 1988",
+    "sources": [
+     "ex-stone"
+    ],
+    "seen_as": "index",
+    "read": "Quillfeather, Percival 1919 1988",
+    "ties": [
+     "his birth year",
+     "the town",
+     "his surname"
+    ],
+    "against": "No later directory lists him.",
+    "verdict": "confirmed",
+    "grade_after": "PROVEN",
+    "correction": ""
+   }
+  ]
+ },
+ "people": [
+  {
+   "id": "tidewell-tabitha-1894",
+   "name": "Tabitha Tidewell",
+   "sex": "F",
+   "born": {
+    "date": "abt 1894",
+    "place": "Bristol, England"
+   },
+   "died": {
+    "date": "1961-04-02",
+    "place": "Halifax, Nova Scotia, Canada"
+   },
+   "father": "tidewell-gideon-1865",
+   "mother": "",
+   "spouses": [
+    {
+     "id": "quillfeather-horatio-1891",
+     "date": "1917-06-14",
+     "place": "Halifax, Nova Scotia, Canada"
+    }
+   ],
+   "bio": "She married Horatio Quillfeather at Halifax on 14 June 1917 and was living with him there in 1921. She may be the Tabitha, aged 7, whom an index of the 1901 census lists with Gideon Tidewell at Bristol, but no record found so far names her parents.",
+   "grade": "PROVEN",
+   "sources": [
+    "ex-marriage-1917",
+    "ex-census-1921"
+   ],
+   "death_evidence": [],
+   "possible_match": "",
+   "match_note": ""
+  },
+  {
+   "id": "quillfeather-percival-1919",
+   "name": "Percival Quillfeather",
+   "sex": "M",
+   "born": {
+    "date": "1919-02",
+    "place": "Halifax, Nova Scotia, Canada"
+   },
+   "died": {
+    "date": "1988",
+    "place": ""
+   },
+   "father": "quillfeather-horatio-1891",
+   "mother": "tidewell-tabitha-1894",
+   "spouses": [],
+   "bio": "The 1921 census lists him, aged 2, as a son in the house of Horatio and Tabitha Quillfeather. The year of his death comes from a transcription of a gravestone.",
+   "grade": "PROVEN",
+   "sources": [
+    "ex-census-1921",
+    "ex-stone"
+   ],
+   "death_evidence": [
+    "ex-stone"
+   ],
+   "possible_match": "",
+   "match_note": ""
+  },
+  {
+   "id": "tidewell-gideon-1865",
+   "name": "Gideon Tidewell",
+   "sex": "M",
+   "born": {
+    "date": "abt 1865",
+    "place": ""
+   },
+   "died": {
+    "date": "",
+    "place": ""
+   },
+   "father": "",
+   "mother": "",
+   "spouses": [],
+   "bio": "An index of the 1901 census lists him, 36, at Bristol with a daughter Tabitha, 7. That she is the Tabitha who married Horatio Quillfeather fits by name and age, and no record states it.",
+   "grade": "LIKELY",
+   "sources": [
+    "ex-index-1901"
+   ],
+   "death_evidence": [],
+   "possible_match": "",
+   "match_note": ""
+  }
+ ],
+ "changes": [
+  {
+   "tree_id": "quillfeather-horatio-1891",
+   "field": "died.date",
+   "current": "",
+   "proposed": "1952-11-07",
+   "reason": "An obituary names him with his wife Tabitha and his brother Cornelius, which ties it to the Horatio on the tree.",
+   "grade": "PROVEN",
+   "sources": [
+    "ex-obit-1952"
+   ]
+  }
+ ],
+ "sources": [
+  {
+   "id": "ex-marriage-1917",
+   "title": "Halifax marriage register, 1917, page 88, entry for Horatio Quillfeather and Tabitha Tidewell",
+   "author": "City of Halifax",
+   "year": 1917,
+   "url": "https://example.org/marriage",
+   "kind": "record",
+   "access": "free-account",
+   "accessed": "2026-12-22",
+   "quote": "Horatio Quillfeather ... Tabitha Tidewell"
+  },
+  {
+   "id": "ex-census-1921",
+   "title": "1921 census of Canada, Halifax, Nova Scotia, district 12, sheet 4, lines 20 to 22",
+   "author": "Census of Canada",
+   "year": 1921,
+   "url": "https://example.org/census",
+   "kind": "census",
+   "access": "open",
+   "accessed": "2026-12-22",
+   "quote": "Percival, son, 2"
+  },
+  {
+   "id": "ex-stone",
+   "title": "Transcription of gravestones, Example Cemetery, Halifax, row 7",
+   "author": "county cemetery list",
+   "year": null,
+   "url": "https://example.org/cemetery",
+   "kind": "web",
+   "access": "open",
+   "accessed": "2026-12-22",
+   "quote": "1919 1988"
+  },
+  {
+   "id": "ex-index-1901",
+   "title": "Index of the 1901 census of England, Bristol, page 14, household of Gideon Tidewell",
+   "author": "Census of England",
+   "year": 1901,
+   "url": "https://example.org/index1901",
+   "kind": "census",
+   "access": "open",
+   "accessed": "2026-12-22",
+   "quote": "Tabitha, dau., 7"
+  },
+  {
+   "id": "ex-obit-1952",
+   "title": "Obituary of Horatio Quillfeather, Halifax Evening Example, 8 November 1952, page 2",
+   "author": "Halifax Evening Example",
+   "year": 1952,
+   "url": "https://example.org/obituary",
+   "kind": "newspaper",
+   "access": "open",
+   "accessed": "2026-12-23",
+   "quote": "died Friday at his home"
+  },
+  {
+   "id": "ex-tree",
+   "title": "Online family tree of the Tidewells of Bristol, seen 2026",
+   "author": "unnamed member",
+   "year": 2026,
+   "url": "https://example.org/tree",
+   "kind": "tree",
+   "access": "open",
+   "accessed": "2026-12-23",
+   "quote": ""
+  }
+ ],
+ "stories": [
+  {
+   "year": 1917,
+   "date": "14 June 1917",
+   "title": "A wedding between shifts",
+   "text": "Horatio Quillfeather, a bottler, married Tabitha Tidewell at Halifax on a Thursday in June 1917. The register gives his age as 26 and hers as 23. Four years later the census found them with one small boy.",
+   "people": [
+    "quillfeather-horatio-1891",
+    "tidewell-tabitha-1894"
+   ],
+   "sources": [
+    "ex-marriage-1917",
+    "ex-census-1921"
+   ]
+  }
+ ],
+ "images": [
+  {
+   "file": "census-1921-quillfeather-household.jpg",
+   "title": "The Quillfeather household in 1921",
+   "source_url": "https://example.org/census",
+   "holder": "National archives, on an open site",
+   "licence": "public domain",
+   "may_publish": true,
+   "people": [
+    "quillfeather-horatio-1891",
+    "tidewell-tabitha-1894",
+    "quillfeather-percival-1919"
+   ]
+  }
+ ],
+ "leads": [
+  {
+   "about": "Tabitha's mother",
+   "note": "The 1901 index lists an Ann, 35, in Gideon's house. Not tied to anything else yet.",
+   "sources": [
+    "ex-index-1901"
+   ]
+  }
+ ],
+ "rejected": [
+  {
+   "claim": "Gideon Tidewell was a son of the Rev. Silas Tidewell of Bristol",
+   "why": "An online tree says so with no source, and Silas's will of 1890 names three daughters and no son.",
+   "sources": [
+    "ex-tree"
+   ]
+  }
+ ],
+ "family_knowledge": [
+  {
+   "about": "quillfeather-percival-1919",
+   "died": "yes",
+   "said_by": "a grandchild",
+   "words": "He kept bees and never talked about his mother's people."
+  }
+ ],
+ "generation_table": [
+  {
+   "person": "quillfeather-percival-1919",
+   "born": "February 1919",
+   "died": "1988",
+   "spouse": "",
+   "parents": "Horatio Quillfeather and Tabitha Tidewell",
+   "grade": "PROVEN",
+   "proof": "1921 census"
+  },
+  {
+   "person": "tidewell-tabitha-1894",
+   "born": "about 1894",
+   "died": "2 April 1961",
+   "spouse": "Horatio Quillfeather",
+   "parents": "Gideon Tidewell (likely)",
+   "grade": "PROVEN",
+   "proof": "marriage register 1917"
+  },
+  {
+   "person": "tidewell-gideon-1865",
+   "born": "about 1865",
+   "died": "",
+   "spouse": "",
+   "parents": "",
+   "grade": "LIKELY",
+   "proof": "index of the 1901 census"
+  }
+ ],
+ "line_ends": [
+  {
+   "person": "tidewell-gideon-1865",
+   "missing": "parents",
+   "state": "waiting",
+   "attempts": 2,
+   "tried": [
+    "1 spellings: Tidwell and Tydewell, 1865 to 1901, empty",
+    "2 later records: English death index 1901 to 1940, two men of the name, neither tied",
+    "3 brothers and sisters: none known yet",
+    "4 censuses: 1871 and 1881 for Bristol, empty",
+    "5 church: Bristol parish book 1862 to 1868, empty",
+    "6 wills: Bristol probate index to 1940, empty",
+    "7 same record elsewhere: 1901 page images not found on an open site",
+    "8 a person: asked for Tabitha's death certificate"
+   ],
+   "would_settle": "Tabitha's death certificate of 1961, which should name both her parents"
+  }
+ ],
+ "searched_without_success": [
+  "Searched the English marriage index from 1885 to 1895 for a Gideon Tidewell at Bristol. Nothing."
+ ],
+ "access_requests": [
+  {
+   "what": "Nova Scotia death certificate for Tabitha Quillfeather, 2 April 1961",
+   "why": "It should name her parents",
+   "unlocks": "Proof of Gideon, and one more generation",
+   "who": "the contributor",
+   "needs": "letter",
+   "asked": "2026-12-23",
+   "last_step": "Request drafted for them to post",
+   "reference": "",
+   "status": "later"
+  }
+ ],
+ "living_links": [
+  {
+   "id": "example-cousin",
+   "name": "Example Cousin",
+   "sex": "F",
+   "father": "quillfeather-percival-1919",
+   "mother": "",
+   "adult": "yes",
+   "own_view": "yes"
+  }
+ ],
+ "notes_for_maintainer": [],
+ "next_steps": [
+  "When the 1961 certificate comes, compare its parents with the 1901 household at Bristol."
+ ]
+}

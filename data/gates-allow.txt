@@ -1,0 +1,3 @@
+# Accepted exceptions to the rules in tools/gates.py. A gate that fails prints its key. Put the key on a line here, then
+# " # " and the record that justifies it. Only for a true fact that looks impossible, never to get a build through. The rules on
+# living people, recent deaths, pictures, private fields and unchecked parents have none, so a line for one of those does nothing.

@@ -1,0 +1,23 @@
+id	name	born	died	father	mother	status	living
+quillfeather-wren	Wren Quillfeather			quillfeather-otis	lanternby-juniper	confirmed	yes
+quillfeather-jasper	Jasper Quillfeather			quillfeather-otis	lanternby-juniper	confirmed	yes
+quillfeather-otis	Otis Quillfeather			quillfeather-barnaby-1921	pepperwhistle-odette-1925	confirmed	yes
+lanternby-juniper	Juniper Lanternby			lanternby-magnus-1919	mossgrove-isolde-1923	confirmed	yes
+quillfeather-barnaby-1921	Barnaby Quillfeather	1921-03-09 Halifax, Nova Scotia, Canada	1998-11-02 Duluth, Minnesota, USA	quillfeather-cornelius-1888	thistledown-philippa-1892	confirmed	
+pepperwhistle-odette-1925	Odette Pepperwhistle	1925-12-01 Porto, Portugal	2009-04-17 Duluth, Minnesota, USA	pepperwhistle-ambrose-1895	candlewick-beatriz-1899	confirmed	
+quillfeather-clementine-1918	Clementine Quillfeather	1918-08-22 Halifax, Nova Scotia, Canada	1994-01-30 Halifax, Nova Scotia, Canada	quillfeather-cornelius-1888	thistledown-philippa-1892	confirmed	
+lanternby-magnus-1919	Magnus Lanternby	1919-02-14 Bergen, Norway	1987-09-05 Duluth, Minnesota, USA	lanternby-leopold-1890	havnegaard-sunniva-1894	confirmed	
+mossgrove-isolde-1923	Isolde Mossgrove	1923-07-07 Duluth, Minnesota, USA	2011-10-11 Duluth, Minnesota, USA	mossgrove-fergus-1896		confirmed	
+quillfeather-cornelius-1888	Cornelius Quillfeather	1888-05-30 Bristol, England	1961-12-24 Halifax, Nova Scotia, Canada	quillfeather-erasmus-1859	inkpen-dorothea-1863	confirmed	
+thistledown-philippa-1892	Philippa Thistledown	1892-01-18 Halifax, Nova Scotia, Canada	1970-03-03 Halifax, Nova Scotia, Canada	thistledown-lysander-1858		confirmed	
+quillfeather-horatio-1891	Horatio Quillfeather	1891-06-15 Bristol, England		quillfeather-erasmus-1859	inkpen-dorothea-1863	confirmed	
+pepperwhistle-ambrose-1895	Ambrose Pepperwhistle	1895-04-01 Bristol, England	1966-08-19 Duluth, Minnesota, USA			confirmed	
+candlewick-beatriz-1899	Beatriz Candlewick	abt 1899 Porto, Portugal	1981-02-28 Duluth, Minnesota, USA			confirmed	
+lanternby-leopold-1890	Leopold Lanternby	1890 Bergen, Norway	1953-06-21 Duluth, Minnesota, USA	lanternby-sigurd-1861		confirmed	
+havnegaard-sunniva-1894	Sunniva Havnegaard	1894-11-11 Bergen, Norway	1972-05-05 Duluth, Minnesota, USA			confirmed	
+mossgrove-fergus-1896	Fergus Mossgrove	1896-02-29 Reykjavík, Iceland	1968-07-13 Duluth, Minnesota, USA			confirmed	
+quillfeather-erasmus-1859	Erasmus Quillfeather	abt 1859	1931-02-10 Bristol, England			confirmed	
+inkpen-dorothea-1863	Dorothea Inkpen	1863	1940-08-08 Bristol, England			confirmed	
+lanternby-sigurd-1861	Sigurd Lanternby	1861 Bergen, Norway	1929 Bergen, Norway			open	
+thistledown-lysander-1858	Lysander Thistledown	1858 Halifax, Nova Scotia, Canada	1919-01-01 Halifax, Nova Scotia, Canada			compiled	
+# end, 21 people, 2026-12-23

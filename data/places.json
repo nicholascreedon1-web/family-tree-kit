@@ -1,0 +1,8 @@
+[
+ {"id": "halifax", "name": "Halifax, Nova Scotia, Canada", "lat": 44.6488, "lon": -63.5752, "region": "Canada"},
+ {"id": "duluth", "name": "Duluth, Minnesota, USA", "lat": 46.7867, "lon": -92.1005, "region": "United States"},
+ {"id": "bergen", "name": "Bergen, Norway", "lat": 60.3913, "lon": 5.3221, "region": "Norway"},
+ {"id": "porto", "name": "Porto, Portugal", "lat": 41.1579, "lon": -8.6291, "region": "Portugal"},
+ {"id": "reykjavik", "name": "Reykjavík, Iceland", "lat": 64.1466, "lon": -21.9426, "region": "Iceland"},
+ {"id": "bristol", "name": "Bristol, England", "lat": 51.4545, "lon": -2.5879, "region": "England"}
+]

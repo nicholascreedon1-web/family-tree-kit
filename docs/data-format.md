@@ -1,0 +1,174 @@
+# The data format
+
+Everything on the site comes from JSON files in `data/` and from `family.config.json`. `tools/merge.py` puts them together into `site/data.js`. The demo family is a working example of every kind, so look at its files before you clear it, or at the kit's own repository afterwards.
+
+1. Files and ids
+2. Dates and places
+3. People
+4. Sources
+5. Checks
+6. Places
+7. Artifacts
+8. Stories and highlights
+9. Summary
+10. Settings
+11. The gates, and what to do when one stops you
+12. Corrections as scripts
+
+## 1. Files and ids
+
+Each file holds a list of records. `people.json` can be joined by `people-<anything>.json`, and the same goes for `sources`, `checks`, `places` and `artifacts`. Use a second file for each big branch if one grows too long. `stories.json`, `highlights.json` and `summary.json` are single files.
+
+A field that is not listed here stops the build, because almost everything in these files becomes public. Notes, grades, quotations and contact details belong in `research/`.
+
+Ids are lower case with hyphens, and unique. A person is `surname-given-birthyear`, with `u` when the year is unknown. A woman goes under her birth surname when it is known. A living person's id has no year. Once an id is used it never changes, even if the year turns out wrong.
+
+## 2. Dates and places
+
+Dates: `1850-03-02`, `1850-03` or `1850`, with `abt`, `bef`, `aft` or `bapt` in front if needed, or `abt 1841 to 1846`. Empty when unknown. Never guess.
+
+Places: write the same place the same way everywhere, from small to large: `Bergen, Norway`. It gets a pin when that text is the name of a record in `places.json`, or begins or contains it. The build lists places with no pin.
+
+## 3. People
+
+```json
+{"id": "quillfeather-cornelius-1888", "name": "Cornelius Quillfeather", "sex": "M",
+ "born": {"date": "1888-05-30", "place": "Bristol, England"}, "died": {"date": "1961-12-24", "place": "Halifax, Nova Scotia, Canada"},
+ "father": "quillfeather-erasmus-1859", "mother": "inkpen-dorothea-1863",
+ "spouses": [{"id": "thistledown-philippa-1892", "date": "1915-10-02", "place": "Halifax, Nova Scotia, Canada"}],
+ "bio": "Two to five plain sentences.", "status": "confirmed", "sources": ["demo-ship-1912"], "living": false,
+ "events": [{"what": "sailed to Halifax", "date": "1912-04", "place": "Halifax, Nova Scotia, Canada"}]}
+```
+
+- `father` and `mother` are ids, or `null` when not known. The parents need their own records.
+- `spouses`: write it on one of the two or on both. `date` and `place` may be empty.
+- `status`: `confirmed` (PROVEN), `open` (LIKELY, shown as uncertain, with the gap stated in the bio) or `compiled` (from a printed genealogy nobody has checked against records). When a parent link is only LIKELY, the parent and everyone above are `open`.
+- `events` is optional: where they lived, worked, served or sailed. It feeds the map and the life events in the timeline.
+- `nickname` is optional: what the family called them.
+
+**Someone living** has a name, family links and nothing else:
+
+```json
+{"id": "quillfeather-otis", "name": "Otis Quillfeather", "sex": "M", "born": {"date": "", "place": ""}, "died": {"date": "", "place": ""},
+ "father": "quillfeather-barnaby-1921", "mother": "pepperwhistle-odette-1925", "spouses": [{"id": "lanternby-juniper", "date": "", "place": ""}],
+ "bio": "", "status": "confirmed", "sources": [], "living": true, "adult": true}
+```
+
+`adult` has to be `true`. It is never published. Leave out anyone under 18.
+
+## 4. Sources
+
+```json
+{"id": "demo-ship-1912", "title": "Passenger list of the steamer Example Star, Bristol to Halifax, April 1912, lines 14 and 15",
+ "author": "Port of Halifax", "year": 1912, "url": "https://example.org/the-record", "kind": "record"}
+```
+
+`kind` is `record`, `census`, `newspaper`, `book`, `web`, `tree` or `family`. The title must be exact enough for someone else to find the record. `url` is the record's own page, or empty for something offline. Titles are public, so no living names in them.
+
+## 5. Checks
+
+One row for each parent link between two people who have died, and one for the death of anyone born in the last 110 years. It is the proof that the link was looked at a second time. Not published.
+
+```json
+{"about": "quillfeather-cornelius-1888", "link": "father", "to": "quillfeather-erasmus-1859", "sources": ["demo-ship-1912"], "seen_as": "image",
+ "read": "nearest relative, father, Erasmus", "ties": ["age", "address", "brother"], "against": "No other man of that name in the port lists.",
+ "verdict": "confirmed", "grade_after": "PROVEN", "checked_by": "independent-agent", "date": "2027-01-15"}
+```
+
+- `link` is `father`, `mother` or `death`. For a death, `to` is empty. A `spouse` row, for a marriage that a line hangs from, is welcome here too, though the build does not ask for it. A link to someone living needs no row.
+- `seen_as` is `image`, `index`, `snippet` or `notes-only`. `verdict` is `confirmed`, `corrected`, `not confirmed`, `wrong` or `not checked`. `guide/references/checker.md` explains them.
+- `grade_after` is `PROVEN` or `LIKELY`. PROVEN needs `confirmed` or `corrected`, an opened record and the words read in it. A link that came back `wrong`, or as a LEAD, is taken out of the tree and noted under "Rejected" in `research/`.
+- `checked_by` is `independent-agent` (a separate agent or a new chat that saw only the claims) or `fresh-pass` (the same agent in a second pass). Be honest about which.
+
+Write only what a check really found. A made-up row is worse than a missing one.
+
+## 6. Places
+
+```json
+{"id": "bergen", "name": "Bergen, Norway", "lat": 60.3913, "lon": 5.3221, "region": "Norway"}
+```
+
+`lat` is north and `lon` is east, so the Americas have a negative `lon`. Two to four decimals are enough. `region` is the heading under which the map can show it alone, usually the country, or the state if the family stayed in one country. If a place cannot be located, leave it out.
+
+## 7. Artifacts
+
+Pictures of documents, and photographs.
+
+```json
+{"id": "a-ship-1912", "file": "img/demo-ship-1912.jpg", "title": "Passenger list of the Example Star, 1912", "date": "1912-04", "kind": "record",
+ "source": {"id": "demo-ship-1912", "page": "sheet 3"}, "people": ["quillfeather-cornelius-1888"], "place": "halifax",
+ "caption": "One sentence.", "reading": [{"label": "The nearest relative", "text": "What to look at, and what it proves."}], "transcription": "The words, as written."}
+```
+
+- The file is a jpg in `site/img/`. Small copies are made by the build.
+- `kind` is `record`, `newspaper`, `book page`, `photograph`, `portrait` or `postcard`.
+- `source` has the `id` of a source, or its own `title`, `url`, `author` and `licence`. For the family's own photograph, write "Family photograph" as the title.
+- Use only pictures the holder allows to be published. Never one from FamilySearch, Ancestry or another subscription site: cite and link those.
+- Cover or crop out the names of living people, and use no photograph with someone living in it. Save phone photos through a tool that drops hidden data such as the place they were taken. This turns any picture into a clean jpg:
+
+```
+python3 -c "import sys; from PIL import Image, ImageOps; ImageOps.exif_transpose(Image.open(sys.argv[1])).convert('RGB').save(sys.argv[2], quality=90)" <from> site/img/<name>.jpg
+```
+
+## 8. Stories and highlights
+
+```json
+{"id": "s-1912-rain", "year": 1912, "date": "April 1912", "title": "Two brothers sail for Halifax", "text": "Three to six sentences.",
+ "people": ["quillfeather-cornelius-1888"], "artifact": "a-ship-1912", "place": "halifax", "sources": ["demo-ship-1912"]}
+```
+
+`artifact` and `place` may be `null`. A story is built only from sources. `highlights.json` picks the best ones, in order:
+
+```json
+{"story": "s-1912-rain", "hook": "He chose the city because it rained", "tag": "Journeys"}
+```
+
+The hook is at most 70 characters. The tag is one of Mysteries, Journeys, War and service, Work and trade, Love and loss, Faith, Sport, Firsts. With no highlights the page is left out of the site.
+
+## 9. Summary
+
+One object: `title`, `intro`, `sections` (each with a `heading` and a list of `paragraphs`) and `notes` (each with `n`, `text` and `url`). A paragraph points to a note with its number in square brackets, like `[3]`. End with a section on what is still open.
+
+## 10. Settings
+
+`family.config.json`:
+
+| Setting | What it is |
+|---|---|
+| `title` | The title of the site, for example "The Lindqvist family tree" |
+| `centre` | The id of the person in the middle when the site opens |
+| `centre_called` | What the family calls them |
+| `owner` | Who keeps the tree, as relatives know them. It appears on the site |
+| `site_address` | Where the site is, once it is published |
+| `repository` | `owner/name` of the private repository on GitHub. Only for the maintainer's tools, never published |
+| `guide` | The page a relative's assistant should read. Empty until contributions are set up, and then "Add your side" appears on the site. See `docs/family-contributions.md` |
+| `share_form` | `netlify` sends "Share what you know" to the owner through Netlify. `copy`, for any other host, lets the relative copy the words and send them themselves |
+| `family_starts` | Starting couples for the Family view, as lists of ids. Empty means they are worked out |
+| `map` | `tiles` is the address of the map pictures, `credit` and `credit_url` the line shown on the map, `max_zoom` how far in it goes |
+| `demo` | `true` only for the invented family |
+
+**The map.** The background comes from OpenStreetMap's own servers while someone is looking at the Places view. There is nothing to prepare and no key. Those servers are run by volunteers: light family use is welcome, the credit line has to stay, and they can see the visitor's network address. To use another provider, put its address in `tiles`, with `{z}`, `{x}` and `{y}`, and its credit in `credit`. With `tiles` empty, the pins stand on a grid of latitude and longitude. The map has to be opened through a web address, `http://localhost:8000` included. If you open `index.html` as a file, OpenStreetMap may refuse.
+
+## 11. The gates, and what to do when one stops you
+
+| Rule | What it means | What to do |
+|---|---|---|
+| living | A living person's record holds more than a name and links, or a story, picture or bio names them | Take the details out |
+| under-18 | Nobody has said that a living person is an adult | Add `"adult": true` if it is so. If not, leave them out |
+| maybe-living | No death on record, and nothing shows a birth more than 110 years ago | Find the death, use a date that shows their age, such as `bef 1900`, or mark them as living |
+| recent-death | Born in the last 110 years and shown as dead without a source and a check | Find and check a record of the death, or mark them as living |
+| picture | It comes from a site that does not allow republishing, or has no source | Take it out, or say where it is from |
+| private | A field from a packet or from notes is about to become public | Move it to `research/` |
+| unchecked | A parent link has no row in `checks.json`, or the row does not support the grade | Have it checked |
+| age | A parent was under 13 or over 75, or had died | Usually a wrong link. For a true exception, see below |
+| field, reference | A misspelled field, or an id that does not exist | Correct it |
+| warning | `merge.py` dropped or could not read something, or an id is used twice | Correct it |
+| counts | There are fewer people, sources, pictures or stories than in the last commit | Find what was lost. If it was on purpose, build with `--removal "the reason"` |
+
+A true fact that looks impossible, such as a father of 78, goes in `data/gates-allow.txt` with the record that proves it. The first seven rules in the table have no exceptions, and a line for them in that file does nothing.
+
+## 12. Corrections as scripts
+
+You can correct any of these files directly, because Git keeps the old version. There is one other way, for changes that came in a packet from a relative. The converter writes them as a script, `tools/fixes1.py`, `tools/fixes2.py` and so on. The build runs these in order and they fill `data/overrides.json`, which is laid over the people files. So if editing a person has no effect, look for them there and change the script.
+
+End of data-format.md

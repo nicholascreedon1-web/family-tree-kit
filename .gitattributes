@@ -1,0 +1,5 @@
+# The same line endings on every computer, so that an unchanged build changes no file
+* text=auto eol=lf
+*.jpg binary
+*.webp binary
+*.png binary

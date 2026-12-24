@@ -1,0 +1,15 @@
+# For Netlify only. Other hosts ignore this file. The site is the finished folder public/, exactly as committed, and Netlify builds nothing.
+# See docs/publishing.md.
+
+[build]
+  publish = "public"
+  # Exit code 0 skips the deploy. It is skipped when neither public/ nor this file changed since the last deploy, because each deploy
+  # uses some of the plan's allowance. The first test is there because on a first deploy both variables name the same commit, and that
+  # one must go ahead.
+  ignore = '[ "$CACHED_COMMIT_REF" != "$COMMIT_REF" ] && git diff --quiet "$CACHED_COMMIT_REF" "$COMMIT_REF" -- public/ netlify.toml'
+
+# Never deploy a preview of a pull request or of another branch.
+[context.deploy-preview]
+  ignore = "exit 0"
+[context.branch-deploy]
+  ignore = "exit 0"

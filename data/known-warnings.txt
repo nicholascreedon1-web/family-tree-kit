@@ -1,0 +1,2 @@
+# Warnings from tools/merge.py that have been looked at and accepted. Any other warning stops the build.
+# One warning on each line, exactly as merge.py prints it, then " # " and the reason.

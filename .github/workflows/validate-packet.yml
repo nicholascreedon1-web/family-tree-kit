@@ -1,0 +1,64 @@
+# Checks the form of a research packet that comes in as a pull request, and writes the result as a comment.
+#
+# The checking scripts and the index of the tree come from the base branch. The contributor's branch is outside content: it is
+# only read, and nothing in it is ever run. There are no secrets here beyond the short-lived token GitHub gives every run.
+name: Validate packet
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: validate-packet-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Get the project's own scripts and index, from the base branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.ref }}
+          path: base
+          persist-credentials: false
+
+      - name: Get the contribution, to read only
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: contribution
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          gh api --paginate "repos/$REPO/pulls/$PR/files?per_page=100" --jq '.[] | {filename, status}' > files.jsonl
+          set +e
+          python3 -I base/tools/check_pr.py --files files.jsonl --contribution contribution --comment comment.md
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+
+      - name: Write the result on the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: gh api "repos/$REPO/issues/$PR/comments" -F body=@comment.md --silent
+
+      - name: Pass or fail
+        env:
+          CODE: ${{ steps.check.outputs.code }}
+        run: test "$CODE" = "0"

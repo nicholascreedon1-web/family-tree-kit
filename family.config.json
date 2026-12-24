@@ -1,0 +1,18 @@
+{
+ "title": "The Quillfeather family tree",
+ "centre": "quillfeather-wren",
+ "centre_called": "Wren",
+ "owner": "Wren",
+ "site_address": "",
+ "repository": "",
+ "guide": "",
+ "share_form": "netlify",
+ "family_starts": [],
+ "map": {
+  "tiles": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+  "credit": "\u00a9 OpenStreetMap contributors",
+  "credit_url": "https://www.openstreetmap.org/copyright",
+  "max_zoom": 16
+ },
+ "demo": true
+}

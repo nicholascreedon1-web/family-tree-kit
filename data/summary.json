@@ -1,0 +1,46 @@
+{
+ "title": "The Quillfeather family",
+ "intro": "This is an invented family, made up to show what a finished page looks like. The records say how they came to Duluth from four countries, and what is still open.",
+ "sections": [
+  {
+   "heading": "The Quillfeathers",
+   "paragraphs": [
+    "Cornelius Quillfeather, an umbrella maker, sailed from Bristol to Halifax in 1912 with his brother Horatio [1]. The passenger list names their father Erasmus, and the baptism of Cornelius names their mother, Dorothea Inkpen [2]. His son Barnaby moved to Duluth to mend clocks, and married there in 1948 [3]."
+   ]
+  },
+  {
+   "heading": "The Lanternbys",
+   "paragraphs": [
+    "Leopold Lanternby, a lamplighter, left Bergen in 1928 with his wife Sunniva and their son [4]. His father was likely a Sigurd Lanternby of the same trade and street, but no record says so."
+   ]
+  },
+  {
+   "heading": "What is still open",
+   "paragraphs": [
+    "What became of Horatio after 1912. Who Isolde Mossgrove's mother was. Whether Sigurd was Leopold's father: the baptism of Leopold, about 1890, would settle it."
+   ]
+  }
+ ],
+ "notes": [
+  {
+   "n": 1,
+   "text": "Passenger list of the Example Star, April 1912, lines 14 and 15. Invented.",
+   "url": ""
+  },
+  {
+   "n": 2,
+   "text": "Baptisms at the example church, Bristol, 1888, entry 12. Invented.",
+   "url": ""
+  },
+  {
+   "n": 3,
+   "text": "Duluth marriage register, 1948, page 61. Invented.",
+   "url": ""
+  },
+  {
+   "n": 4,
+   "text": "Emigrants from Bergen, 1928, numbers 501 to 503. Invented.",
+   "url": ""
+  }
+ ]
+}

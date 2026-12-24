@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Family tree</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Zilla+Slab:wght@500;600&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <h1 class="brand"><a href="#tree" data-view="tree">Family Tree</a></h1>
+    <button class="iconbtn" id="searchBtn" type="button" aria-label="Search people"></button>
+  </header>
+
+  <main id="main">
+    <section class="view" id="view-tree" aria-label="Tree" hidden></section>
+    <section class="view scroll" id="view-highlights" aria-label="Highlights" hidden></section>
+    <section class="view" id="view-family" aria-label="Family" hidden></section>
+    <section class="view scroll" id="view-artifacts" aria-label="Artifacts" hidden></section>
+    <section class="view scroll" id="view-timeline" aria-label="Timeline" hidden></section>
+    <section class="view" id="view-places" aria-label="Places" hidden></section>
+    <section class="view scroll" id="view-summary" aria-label="Summary" hidden></section>
+  </main>
+
+  <nav class="tabs" id="tabs" aria-label="Views"></nav>
+</div>
+
+<div id="viewer" role="dialog" aria-modal="true" aria-label="Document viewer" hidden></div>
+<aside id="panel" role="dialog" aria-label="Details" hidden></aside>
+<div id="search" role="dialog" aria-modal="true" aria-label="Search people" hidden></div>
+<div id="tip" role="tooltip" hidden></div>
+<!-- Netlify Forms reads this plain copy at deploy time. The form people see is built in app.js. -->
+<form name="family-contribution" method="POST" data-netlify="true" netlify-honeypot="bot-field" enctype="multipart/form-data" hidden>
+  <input type="hidden" name="form-name" value="family-contribution">
+  <input name="bot-field"><input name="about"><textarea name="message"></textarea><input name="your-name"><input name="relationship"><input name="contact"><input name="credit"><input name="page"><input type="file" name="photo1"><input type="file" name="photo2"><input type="file" name="photo3">
+</form>
+<noscript>This page needs JavaScript to draw the family tree.</noscript>
+
+<script src="vendor/d3.min.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.DS_Store
+
+# Working files of the build and of a maintainer run
+/scratch/

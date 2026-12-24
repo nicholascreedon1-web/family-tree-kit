@@ -1,0 +1,16 @@
+[
+ {"id": "demo-marriage-1948", "title": "Duluth marriage register, 1948, page 61, line 4 (invented for the demo)", "author": "City of Duluth", "year": 1948, "url": "", "kind": "record"},
+ {"id": "demo-obit-1998", "title": "Obituary of Barnaby Quillfeather, The Duluth Daily Example, 4 November 1998, page 7 (invented for the demo)", "author": "The Duluth Daily Example", "year": 1998, "url": "", "kind": "newspaper"},
+ {"id": "demo-stone", "title": "Gravestones of the example cemetery, rows 2 and 5 (invented for the demo)", "author": "Cemetery list", "year": 2012, "url": "", "kind": "web"},
+ {"id": "demo-baptisms-halifax", "title": "Baptisms at the example church, Halifax, 1918, entry 203 (invented for the demo)", "author": "Parish register", "year": 1918, "url": "", "kind": "record"},
+ {"id": "demo-licence-1946", "title": "Harbour pilot licence of Magnus Lanternby, number 77 (invented for the demo)", "author": "Port of Duluth", "year": 1946, "url": "", "kind": "record"},
+ {"id": "demo-births-duluth", "title": "Duluth birth register, 1923, page 118 (invented for the demo)", "author": "City of Duluth", "year": 1923, "url": "", "kind": "record"},
+ {"id": "demo-ship-1912", "title": "Passenger list of the steamer Example Star, Bristol to Halifax, April 1912, lines 14 and 15 (invented for the demo)", "author": "Port of Halifax", "year": 1912, "url": "", "kind": "record"},
+ {"id": "demo-news-1931", "title": "\"Man Who Moved for the Rain\", The Halifax Example, 3 March 1931, page 2 (invented for the demo)", "author": "The Halifax Example", "year": 1931, "url": "", "kind": "newspaper"},
+ {"id": "demo-marriage-1915", "title": "Marriages at the example church, Halifax, 1915, entry 41 (invented for the demo)", "author": "Parish register", "year": 1915, "url": "", "kind": "record"},
+ {"id": "demo-marriage-1922", "title": "Marriage register of an example parish, Porto, 1922, leaf 30 (invented for the demo)", "author": "Parish register", "year": 1922, "url": "", "kind": "record"},
+ {"id": "demo-emigrants-1928", "title": "Emigrants from Bergen, 1928, numbers 501 to 503 (invented for the demo)", "author": "Example emigrant protocol", "year": 1928, "url": "", "kind": "record"},
+ {"id": "demo-baptisms-bristol", "title": "Baptisms at the example church, Bristol, 1888, entry 12 (invented for the demo)", "author": "Parish register", "year": 1888, "url": "", "kind": "record"},
+ {"id": "demo-directory-1899", "title": "Bergen street directory, 1899, page 88 (invented for the demo)", "author": "Example directory", "year": 1899, "url": "", "kind": "book"},
+ {"id": "demo-book-thistledown", "title": "The Thistledowns of Halifax, a family history, page 9 (invented for the demo)", "author": "Example Press", "year": 1904, "url": "", "kind": "book"}
+]
