@@ -107,7 +107,7 @@ Pictures of documents, and photographs.
 - The file is a jpg in `site/img/`. Small copies are made by the build.
 - `kind` is `record`, `newspaper`, `book page`, `photograph`, `portrait` or `postcard`.
 - `source` has the `id` of a source, or its own `title`, `url`, `author` and `licence`. For the family's own photograph, write "Family photograph" as the title.
-- Use only pictures the holder allows to be published. Never one from FamilySearch, Ancestry or another subscription site: cite and link those.
+- Say where every picture comes from and credit the holder in its source. The owner of the tree decides which pictures go on it, and where the site is hosted.
 - Cover or crop out the names of living people, and use no photograph with someone living in it. Save phone photos through a tool that drops hidden data such as the place they were taken. This turns any picture into a clean jpg:
 
 ```
@@ -163,7 +163,7 @@ One object: `title`, `intro`, `sections` (each with a `heading` and a list of `p
 | under-18 | Nobody has said that a living person is an adult | Add `"adult": true` if it is so. If not, leave them out |
 | maybe-living | No death on record, and nothing shows a birth more than 110 years ago | Find the death, use a date that shows their age, such as `bef 1900`, or mark them as living |
 | recent-death | Born in the last 110 years and shown as dead without a source and a check | Find and check a record of the death, or mark them as living |
-| picture | It comes from a site that does not allow republishing, or has no source | Take it out, or say where it is from |
+| picture | It has no source, or the file was saved for checking only | Say where it is from |
 | private | A field from a packet or from notes is about to become public | Move it to `research/` |
 | unchecked | A parent link has no row in `checks.json`, or the row does not support the grade | Have it checked |
 | first-name | The first name alone of someone living, beside a date, a place or another detail | Reword it. If it is about somebody else, see below |

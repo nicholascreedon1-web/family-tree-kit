@@ -28,7 +28,6 @@ PRIVATE = set("""grade checker checked_by check claims verdict seen_as grade_aft
 contributed_by family_knowledge said_by words notes_for_maintainer notes_private death_evidence possible_match match_note living_links
 adult own_view may_publish holder access_requests leads rejected generation_table line_ends searched_without_success next_steps
 email phone contact""".split())
-CLOSED_HOST = re.compile(r"\b(familysearch|ancestry[a-z]*|findmypast|myheritage|newspapers|fold3|genealogybank|geneanet|thegenealogist|newspaperarchive)\.(com|org|co|net|ca|de|it|fr|se|mx|ie|no|dk|fi|com\.au|co\.nz)\b", re.I)
 NEVER = ("living", "under-18", "maybe-living", "recent-death", "picture", "private", "unchecked", "no-record", "do-not-publish")      # rules with no exceptions, whatever the allow file says
 NOT_PUBLIC_FILE = re.compile(r"^(fs-|check-only)", re.I)
 
@@ -209,9 +208,6 @@ def gate(F, warnings, known, allowed, before, removal, raw_people, checks, priva
         where = " ".join(str(v) for v in [*src.values(), S.get(src.get("id"), {}).get("url", "")])
         if not where.strip():
             fail("picture", a["id"], f"{a['id']}: the picture has no source. Say where it comes from, or 'family photograph' as the title of the source.")
-        m = CLOSED_HOST.search(where)
-        if m:
-            fail("picture", a["id"], f"{a['id']}: the picture comes from {m.group(0)}, which does not allow republishing")
 
     scan(F, private, fail, notes)
 
