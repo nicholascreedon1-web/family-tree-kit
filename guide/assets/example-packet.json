@@ -1,7 +1,7 @@
 {
  "packet_version": 2,
  "contributor": {
-  "name": "Example Cousin",
+  "name": "Robin Tidewell",
   "relationship": "EXAMPLE ONLY. Every person, record and event in this file is invented to show the format, including Horatio, who belongs to the demo family of the kit."
  },
  "date": "2026-12-23",
@@ -450,8 +450,8 @@
  ],
  "living_links": [
   {
-   "id": "example-cousin",
-   "name": "Example Cousin",
+   "id": "tidewell-robin",
+   "name": "Robin Tidewell",
    "sex": "F",
    "father": "quillfeather-percival-1919",
    "mother": "",

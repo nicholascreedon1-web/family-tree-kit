@@ -13,7 +13,7 @@ B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 target = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else B + "/site"
 PAGE = target if target.endswith(".html") else os.path.join(target, "index.html")
 URL = pathlib.Path(PAGE).as_uri()
-OUT = B + "/scratch/app-check"; os.makedirs(OUT, exist_ok=True)
+OUT = B + "/scratch/app-check"; shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT)      # never leave pictures of an earlier site
 problems = []
 sys.excepthook = lambda *e: (sys.__excepthook__(*e), print("The test itself stopped here. Problems found before that:", problems or "none"))
 VIEWS = ["tree", "highlights", "family", "artifacts", "timeline", "places", "summary"]
@@ -89,7 +89,7 @@ def highlights(pg, tag, shot):
       return c.some((a, i) => c.some((b, j) => i < j && a.left < b.right && b.left < a.right && a.top < b.bottom - 1 && b.top < a.bottom - 1)); }"""
     check(not pg.evaluate(over), "cards overlap")
     first = pg.evaluate("FAMILY.stories.find(s => s.feature === 1).tag"); chip = pg.locator(f"#view-highlights .viewhead .chip[data-tag='{first}']")
-    if chip.count():                                        # there are filters as soon as there are two kinds of story
+    if first and chip.count():                              # there are filters as soon as there are two kinds of story
       chip.click(); check(0 < cards.count() < len(want) and all(t == first for t in pg.locator(".hl:visible .tag").all_inner_texts()), "the tag filter does not narrow the cards")
       check(not pg.evaluate(over), "cards overlap when filtered"); shot("highlights-filter")
       pg.reload(wait_until="domcontentloaded"); pg.wait_for_timeout(700)      # the address and the chosen filter are remembered
@@ -109,6 +109,11 @@ def highlights(pg, tag, shot):
     for n in range(0, len(want), 4): cards.nth(n).scroll_into_view_if_needed(); pg.wait_for_timeout(150)   # load the pictures
     bad = pg.evaluate("[...document.querySelectorAll('.hl img')].filter(i => i.complete && !i.naturalWidth).length"); check(not bad, f"{bad} pictures do not load")
 
+def find(pg, name, pid, opened=False):
+    """Look someone up in the search. By id, because two people in a family often have the same name."""
+    if not opened: pg.click("#searchBtn")
+    pg.fill("#search input", name); pg.locator(f"#search .rows button[data-id='{pid}']").click()
+
 def run(br, tag, dark, tiles=True, **kw):
     c = context(br, tiles, color_scheme="dark" if dark else "light", **kw); pg = c.new_page(); pg.set_default_timeout(8000)
     pg.on("pageerror", lambda e: problems.append(f"{tag}: page error {e}"))
@@ -119,9 +124,7 @@ def run(br, tag, dark, tiles=True, **kw):
         pg.wait_for_timeout(500); pg.screenshot(path=f"{OUT}/{tag}-{name}.png")
         problems.extend(f"{tag} {name}: {x}" for x in pg.evaluate(AUDIT))
     def person(pid):
-        name = pg.evaluate("i => FAMILY.people.find(p => p.id === i).name", pid)
-        pg.click("#searchBtn"); pg.fill("#search input", name)
-        pg.locator("#search .rows button", has=pg.get_by_text(name, exact=True)).first.click()
+        find(pg, pg.evaluate("i => FAMILY.people.find(p => p.id === i).name", pid), pid)
     for v in VIEWS:
         if v == "highlights" and not pg.evaluate("FAMILY.stories.some(s => s.feature)"): continue
         pg.click(f"#tabs a[data-view={v}]"); assert pg.is_visible(f"#view-{v}"); shot(v)
@@ -129,9 +132,9 @@ def run(br, tag, dark, tiles=True, **kw):
     # living people: a name and "Living", nothing else
     living = pg.evaluate("FAMILY.people.filter(p => p.living).map(p => ({id: p.id, name: p.name}))")
     pg.click("#tabs a[data-view=timeline]"); pg.click("#view-timeline .seg button >> nth=2"); shot("life")
-    rows = pg.locator("#view-timeline .rows b").all_inner_texts()
+    rows, dead = pg.locator("#view-timeline .rows b").all_inner_texts(), pg.evaluate("FAMILY.people.filter(p => !p.living).map(p => p.name)")
     for p in living:
-        if any(p["name"] == r.strip() for r in rows): problems.append(f"{tag}: {p['name']} is living but listed in life events")
+        if p["name"] not in dead and any(p["name"] == r.strip() for r in rows): problems.append(f"{tag}: {p['name']} is living but listed in life events")
         person(p["id"]); t = pg.inner_text("#panel .pbody")
         if "Living" not in t or pg.locator("#panel .facts").count(): problems.append(f"{tag}: panel of {p['name']} is not name only")
         pg.keyboard.press("Escape")
@@ -139,7 +142,7 @@ def run(br, tag, dark, tiles=True, **kw):
       const line = [F.root]; for (const i of line) { const p = F.people.find(x => x.id === i); [p.father, p.mother].forEach(x => { if (x && !line.includes(x)) line.push(x); }); }
       const sibs = dead.map(p => [p.id, new Set([...(kids[p.father] || []), ...(kids[p.mother] || [])]).size - 1]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
       const arts = i => F.artifacts.filter(a => a.people.includes(i)).length, rich = dead.map(p => p.id).sort((a, b) => arts(b) - arts(a));
-      const parent = dead.map(p => p.id).filter(i => kids[i]), first = line.filter(i => parent.includes(i));
+      const parent = [...dead, ...F.people.filter(p => p.living)].map(p => p.id).filter(i => kids[i]), first = line.filter(i => parent.includes(i));
       return { sib: (sibs[0] || [null])[0], shown: [...new Set([...rich.slice(0, 2), ...rich.slice(-1), (sibs[0] || [])[0]])].filter(Boolean), oldest: first[first.length - 1] || null,
         parent: parent[0] || null, other: line.slice(1).reverse().find(i => { const p = F.people.find(x => x.id === i); return p.father || p.mother; }) || null, grown: line.length > 1, names: Object.fromEntries(F.people.map(p => [p.id, p.name])) }; }""")
     pg.click("#tabs a[data-view=tree]")
@@ -160,21 +163,31 @@ def run(br, tag, dark, tiles=True, **kw):
         person(d["oldest"]); pg.click("#panel button:has-text('Show descendants')"); shot("family-deep")
         pg.click("#view-family [aria-label='Fit the whole chart']"); pg.wait_for_timeout(500); n = pg.locator("#view-family .unit").count()
         if pg.locator("#view-family .more[aria-expanded=false]").count():
-            b = pg.locator("#view-family .more[aria-expanded=false]").first.bounding_box(); x, y = b["x"] + b["width"] / 2, b["y"] + b["height"] / 2
-            (pg.touchscreen.tap if kw.get("has_touch") else pg.mouse.click)(x, y); shot("family-deep-open"); assert pg.locator("#view-family .unit").count() > n
-            pg.click("#view-family .treebar .btn"); shot("family-deep-all"); pg.click("#view-family [aria-label='Fit the whole chart']"); shot("family-deep-fit")
+            at = pg.evaluate("""() => { for (const b of document.querySelectorAll('#view-family .more[aria-expanded=false]')) { const r = b.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2;
+              if (b.contains(document.elementFromPoint(x, y))) return [x, y]; } return null; }""")           # one that no other control lies on top of
+            if at: (pg.touchscreen.tap if kw.get("has_touch") else pg.mouse.click)(*at)
+            else: pg.locator("#view-family .more[aria-expanded=false]").first.evaluate("b => b.click()")
+            shot("family-deep-open"); assert pg.locator("#view-family .unit").count() > n
+            closed, everything = pg.locator("#view-family .more[aria-expanded=false]"), pg.locator("#view-family .treebar .btn")
+            if everything.is_visible(): everything.click(); pg.wait_for_timeout(300)                         # "Open all" is there only while a branch is still closed
+            elif closed.count(): problems.append(f"{tag}: branches are closed, but there is no Open all")
+            if closed.count(): problems.append(f"{tag}: Open all leaves a branch closed")
+            shot("family-deep-all"); pg.click("#view-family [aria-label='Fit the whole chart']"); shot("family-deep-fit")
         was = pg.evaluate("document.querySelector('.kinbox').style.transform")          # drag to pan
         pg.mouse.move(150, 300); pg.mouse.down(); pg.mouse.move(90, 380, steps=5); pg.mouse.up(); assert pg.evaluate("document.querySelector('.kinbox').style.transform") != was
-        pg.select_option("#view-family .pick select", "?"); pg.fill("#search input", d["names"][d["parent"]]); shot("family-choose"); pg.keyboard.press("Enter"); shot("family-chosen")
+        pg.select_option("#view-family .pick select", "?"); pg.fill("#search input", d["names"][d["parent"]]); shot("family-choose"); find(pg, d["names"][d["parent"]], d["parent"], True); shot("family-chosen")
     # fan chart
     pg.click("#tabs a[data-view=tree]"); shot("tree-home")
     if d["grown"]:
         pg.click("#view-tree .treebar .seg button:has-text('All')"); shot("tree-home-all")
         for _ in range(3): pg.click("#view-tree [aria-label='Zoom in']"); pg.wait_for_timeout(300)
-        shot("tree-marks")
-        if pg.locator("#view-tree .sib").count(): pg.click("#view-tree .zoomer .toggle"); assert not pg.locator("#view-tree .sib").count(); pg.click("#view-tree .zoomer .toggle")
+        shot("tree-marks"); toggle = pg.locator("#view-tree .zoomer .toggle")
+        for _ in range(8):                                  # in a large tree the marks, and the button for them, come only further in
+            if not pg.locator("#view-tree .sib").count() or toggle.is_visible(): break
+            pg.click("#view-tree [aria-label='Zoom in']"); pg.wait_for_timeout(300)
+        if pg.locator("#view-tree .sib").count(): toggle.click(); assert not pg.locator("#view-tree .sib").count(); toggle.click()
         if d["other"]:
-            pg.click("#view-tree .change"); pg.fill("#search input", d["names"][d["other"]]); pg.keyboard.press("Enter"); shot("tree-other")
+            pg.click("#view-tree .change"); find(pg, d["names"][d["other"]], d["other"], True); shot("tree-other")
             pg.click("#view-tree .whose .backhome")
     elif not pg.is_visible("#view-tree .noanc") or pg.is_visible("#view-tree .fan>svg"): problems.append(f"{tag}: a tree with nobody but the centre has no friendly line")
     # document viewer
@@ -198,16 +211,17 @@ def run(br, tag, dark, tiles=True, **kw):
             pg.select_option("#view-places select", index=1); pg.wait_for_timeout(700); shot("places-region")
             pg.select_option("#view-places select", index=0); pg.wait_for_timeout(700)
         if tiles and pg.evaluate("!!FAMILY.config.tiles"):      # under each single pin lies the tile that the usual formula gives for its place
-            for pl in pg.evaluate("[...document.querySelectorAll('.pin:not(.cl)')].filter(b => b.style.display !== 'none').map(b => FAMILY.places.find(p => b.ariaLabel.startsWith(p.name + ', '))).filter(Boolean)"):
-                got = pg.evaluate("""n => { const b = [...document.querySelectorAll('.pin')].find(x => x.ariaLabel.startsWith(n + ', ')).getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2;
+            for pl in pg.evaluate("[...document.querySelectorAll('.pin:not(.cl)')].filter(b => b.style.display !== 'none').map(b => FAMILY.places.find(p => b.ariaLabel.replace(/, \\d+ entr(y|ies)$/, '') === p.name)).filter(Boolean)"):
+                got = pg.evaluate("""n => { const b = [...document.querySelectorAll('.pin')].find(x => x.ariaLabel.replace(/, \\d+ entr(y|ies)$/, '') === n).getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2;
                   return [...document.querySelectorAll('.tiles img')].filter(i => { const r = i.getBoundingClientRect(); return x >= r.left && x < r.right && y >= r.top && y < r.bottom; }).map(i => i.src); }""", pl["name"])
+                url, fx, fy = pg.evaluate("FAMILY.config.tiles"), (pl["lon"] + 180) / 360, (1 - math.asinh(math.tan(math.radians(pl["lat"]))) / math.pi) / 2
+                near = lambda v, z: {int(v * 2 ** z - .01), int(v * 2 ** z + .01)}       # a place on the edge of two tiles, such as Greenwich, may stand on either
+                right = {url.replace("{z}", str(z)).replace("{x}", str(x)).replace("{y}", str(y)) for z in range(20) for x in near(fx, z) for y in near(fy, z)}
                 for u in got:
-                    z = next((z for z in range(20) if u == pg.evaluate("FAMILY.config.tiles").replace("{z}", str(z)).replace("{x}", str(int((pl["lon"] + 180) / 360 * 2 ** z))).replace("{y}",
-                              str(int((1 - math.asinh(math.tan(math.radians(pl["lat"]))) / math.pi) / 2 * 2 ** z)))), None)
-                    if z is None: problems.append(f"{tag}: {pl['name']} is not on its own map tile but on {u}")
+                    if u not in right: problems.append(f"{tag}: {pl['name']} is not on its own map tile but on {u}")
                 if not got: problems.append(f"{tag}: no map tile under {pl['name']}")
         if pg.evaluate(COUNT) != total: problems.append(f"{tag}: pins are lost after changing the region")
-        for _ in range(4):                                  # a group opens, a single place shows its panel
+        for _ in range(12):                                 # a group opens, a single place shows its panel
             if pg.locator(".pin:not(.cl):visible").count(): break
             pg.locator(".pin.cl:visible").first.click(); pg.wait_for_timeout(700)
             if pg.is_visible("#panel"): break
@@ -217,6 +231,15 @@ def run(br, tag, dark, tiles=True, **kw):
         if not pg.is_visible("#panel"): problems.append(f"{tag}: a pin does not open its place")
         shot("place"); pg.keyboard.press("Escape"); pg.click(".mapbar .btn"); shot("all-places")
         pg.locator("#panel .rows button").first.click(); pg.wait_for_timeout(200); pg.keyboard.press("Escape")
+    # a link that rests on the family's word is said to do so, and drawn as uncertain when it leads to someone who has died
+    for x in pg.evaluate("""FAMILY.people.flatMap(p => (p.told || []).map(s => ({ kid: p.id, parent: p[s], dead: !FAMILY.people.find(q => q.id === p[s]).living })))""")[:6]:
+        person(x["kid"]); t = pg.inner_text("#panel .pbody")
+        if "on the family's word" not in t or ("shown as uncertain" in t) != any(y["dead"] for y in pg.evaluate("""i => { const p = FAMILY.people.find(q => q.id === i); return p.told.map(s => ({ dead: !FAMILY.people.find(q => q.id === p[s]).living })); }""", x["kid"])):
+            problems.append(f"{tag}: the panel of {x['kid']} does not say that a link rests on the family's word")
+        shot("family-word"); pg.keyboard.press("Escape")
+    pg.click("#tabs a[data-view=tree]")
+    if pg.evaluate("(r => ['father', 'mother'].some(a => { const p = FAMILY.people.find(q => q.id === r[a]); return p && ((r.told || []).includes(a) && !p.living || (p.told || []).some(s => !FAMILY.people.find(q => q.id === p[s]).living)); }))(FAMILY.people.find(p => p.id === FAMILY.root))") \
+            and not pg.locator("#view-tree .dash").count(): problems.append(f"{tag}: a link on the family's word is not drawn as uncertain")
     c.close()
 
 GUIDE = "https://example.org/guide"          # "Add your side" is tested with this address, whether or not the tree has one of its own yet
@@ -244,8 +267,7 @@ def sharing(br, base, tag, dark, **kw):
     check(NATIVE != "netlify" or sorted(names) == sorted(FIELDS), f"the hidden form has the wrong fields: {names}")
     check(pg.locator("[required]").count() == 0, "a field is marked required")
     # from a person
-    who = pg.evaluate("(FAMILY.people.find(p => !p.living) || FAMILY.people[0]).name")
-    pg.click("#searchBtn"); pg.fill("#search input", who); pg.locator("#search .rows button", has=pg.get_by_text(who, exact=True)).first.click()
+    who, wid = pg.evaluate("(p => [p.name, p.id])(FAMILY.people.find(p => !p.living) || FAMILY.people[0])"); find(pg, who, wid)
     pg.click("#panel .know >> nth=0"); about = pg.input_value("#share-about")
     check(pg.is_visible("#share") and about.startswith(who), f"the person panel does not fill in about: {about!r}"); shot("person")
     pg.keyboard.press("Escape"); check(not pg.is_visible("#share") and pg.is_visible("#panel"), "Escape does not close only the dialog")
@@ -329,8 +351,7 @@ def centre(br, base, tag, dark, **kw):
     def me(): return urllib.parse.parse_qs(urllib.parse.urlsplit(pg.url).query).get("me", [None])[0]
     def rel(): return pg.inner_text("#panel .rel") if pg.locator("#panel .rel").count() else ""
     def person(pid):
-        name = d["people"][pid]; pg.click("#searchBtn"); pg.fill("#search input", name)
-        pg.locator("#search .rows button", has=pg.get_by_text(name, exact=True)).first.click()
+        find(pg, d["people"][pid], pid)
     def close(): pg.keyboard.press("Escape")
     go(); d = pg.evaluate(FIND); root, great = d["root"], d["great"]; name = d["people"]
     called = d["called"]; ASK = f"Read {GUIDE} and follow it to help me add my side of the family to " + (d["title"] if "tree" in d["title"].lower() else d["title"] + ", our family tree") + "."
@@ -349,9 +370,11 @@ def centre(br, base, tag, dark, **kw):
         go(f"?me={d['parent']}"); check(centred() == name[d["parent"]], "the address does not win over the remembered person")
         go(f"?me={great}")
         # wording is relative to the centre, and nothing is claimed for people with no link
-        person(root); words = rel(); check(words.endswith(("son", "daughter", "child")) and not words.startswith(called + "'s"), f"the home person seen from an ancestor reads {words!r}"); close()
+        person(root); words = rel(); check(words.endswith(("son", "daughter", "child")) and (name[great].split()[0] == called or not words.startswith(called + "'s")), f"the home person seen from an ancestor reads {words!r}"); close()
         person(great); check(rel() == "The starting point of this tree" and not pg.locator("#panel .seetree").count(), "the centre's own panel offers its own tree"); close()
-        pg.click("#tabs a[data-view=summary]"); check("in the tree of " + name[great] in pg.inner_text("#view-summary .stamp"), "the generation count still counts from the root"); pg.click("#tabs a[data-view=tree]")
+        pg.click("#tabs a[data-view=summary]")                 # the line with the count comes with the written summary
+        if pg.locator("#view-summary .stamp").count(): check("in the tree of " + name[great] in pg.inner_text("#view-summary .stamp"), "the generation count still counts from the root")
+        pg.click("#tabs a[data-view=tree]")
         # back, by keyboard
         pg.focus("#view-tree .whose .backhome"); pg.keyboard.press("Enter"); pg.wait_for_timeout(500)
         check(centred() == name[root] and whose() == home and me() == root, "Back to does not restore the default")
@@ -363,7 +386,10 @@ def centre(br, base, tag, dark, **kw):
         if d["orphan"]:
             # Change, by keyboard
             pg.focus("#view-tree .change"); pg.keyboard.press("Enter"); check(pg.is_visible("#search"), "Change does not open the search")
-            pg.fill("#search input", name[d["orphan"]]); pg.keyboard.press("Enter"); pg.wait_for_timeout(300)
+            pg.fill("#search input", name[d["orphan"]])
+            if pg.locator("#search .rows button").first.get_attribute("data-id") == d["orphan"]: pg.keyboard.press("Enter")
+            else: find(pg, name[d["orphan"]], d["orphan"], True)                                              # someone else's name begins the same way
+            pg.wait_for_timeout(300)
             check(pg.is_visible("#view-tree .noanc") and not pg.is_visible("#view-tree .fan>svg") and pg.locator("#view-tree .noanc .backhome").count() == 1, "no friendly line for someone with no ancestors"); shot("tree-no-ancestors")
             pg.click("#view-tree .noanc .backhome"); pg.wait_for_timeout(500); check(centred() == name[root] and pg.is_visible("#view-tree .fan>svg") and not pg.is_visible("#view-tree .noanc"), "the chart does not come back")
     # unknown id

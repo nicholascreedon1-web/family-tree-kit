@@ -209,6 +209,15 @@ def main():
         if p["mother"] and P[p["mother"]].get("sex") == "M":
             warn(f"{pid}: mother {p['mother']} is recorded as male")
 
+    # A parent link that touches someone living and has no checked record behind it is marked, so that the site can say so
+    proven = {(c.get("about"), c.get("link"), c.get("to")) for path in files("checks.json", "checks-*.json") for c in as_list(load(path), "checks")
+              if c.get("verdict") in ("confirmed", "corrected") and c.get("grade_after") == "PROVEN"}
+    for p in people:
+        p.pop("told", None)
+        told = [s for s in ("father", "mother") if p[s] and (p["living"] or P[p[s]].get("living")) and (p["id"], s, p[s]) not in proven]
+        if told:
+            p["told"] = told
+
     # Break any loop in the parent links
     state = {}
 

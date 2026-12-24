@@ -2,6 +2,7 @@
 
 Private working notes. Nothing in this folder reaches the website. It is what lets the next session, or a different assistant, carry on without doing the work twice.
 
+- `do-not-publish.txt`: names that must never be on the site, such as anyone under 18. The build reads it. Names only.
 - `status.md`: where everything stands. Read it first and bring it up to date last.
 - `family-memories.md`: what relatives remember, in their own words, about people who have died. Make it when there is something to put in it.
 - One file for each family line, for example `lindqvist.md`, in this form:

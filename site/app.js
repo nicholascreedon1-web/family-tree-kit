@@ -323,6 +323,9 @@ const openPerson = (id, replace) => openPanel({ type: 'person', id }, replace);
 const openPlace = (id, replace) => openPanel({ type: 'place', id }, replace);
 
 const STATUS = { confirmed: ['Confirmed', 'From the family, or an obituary, will or vital record.'], compiled: ['Compiled', 'From a printed genealogy, a town history or a compiled family history website.'], open: ['Uncertain', 'Likely but not proven, or the sources disagree.'] };
+/* A link to or from someone living that no checked record states yet. The build works out "told" from data/checks.json. */
+const toldLink = (child, parent) => { const p = P.get(child); return (p.told || []).some(side => p[side] === parent); };
+const TOLD = "on the family's word";
 const section = (title, ...kids) => h('section', {}, h('h3', {}, title), kids);
 const personRow = (id, note) => h('li', {}, h('button', { type: 'button', onclick: () => openPerson(id) }, h('b', {}, P.get(id).name), h('small', {}, note || years(P.get(id)))));
 function sourceItem(s) {
@@ -343,7 +346,7 @@ function personBody(p) {
   const yrs = years(p);
   return [
     h('div', {}, rel && h('p', { class: 'rel' }, rel), h('h2', {}, p.name),
-      h('div', { class: 'headrow' }, yrs && h('span', { class: 'muted' }, yrs), h('span', { class: 'pill ' + p.status, title: st[1] }, st[0]))),
+      h('div', { class: 'headrow' }, yrs && h('span', { class: 'muted' }, yrs), p.living ? null : h('span', { class: 'pill ' + p.status, title: st[1] }, st[0]))),
     p.bio && !p.living && h('p', {}, p.bio),
     p.status === 'open' && h('p', { class: 'muted' }, st[1]),
     (born || died) && h('dl', { class: 'facts' }, born && [h('dt', {}, 'Born'), h('dd', {}, born)], died && [h('dt', {}, 'Died'), h('dd', {}, died)]),
@@ -352,15 +355,16 @@ function personBody(p) {
       up.length > 0 && h('button', { type: 'button', class: 'btn', onclick: () => family.open(up, p.id) }, 'View family'),
       kids.length > 0 && h('button', { type: 'button', class: 'btn', onclick: () => family.open([p.id], p.id) }, 'Show descendants')),
     (up.length > 0 || !p.living) && section('Parents', h('ul', { class: 'rows' },
-      p.father ? personRow(p.father) : h('li', {}, h('span', { class: 'static' }, p.living ? 'Father not recorded here' : 'Father not found yet')),
-      p.mother ? personRow(p.mother) : h('li', {}, h('span', { class: 'static' }, p.living ? 'Mother not recorded here' : 'Mother not found yet')))),
+      p.father ? personRow(p.father, toldLink(p.id, p.father) && [years(P.get(p.father)), TOLD].filter(Boolean).join(', ')) : h('li', {}, h('span', { class: 'static' }, p.living ? 'Father not recorded here' : 'Father not found yet')),
+      p.mother ? personRow(p.mother, toldLink(p.id, p.mother) && [years(P.get(p.mother)), TOLD].filter(Boolean).join(', ')) : h('li', {}, h('span', { class: 'static' }, p.living ? 'Mother not recorded here' : 'Mother not found yet')),
+      up.some(i => toldLink(p.id, i) && !P.get(i).living) && h('li', {}, h('span', { class: 'static toldnote' }, 'No record of this link has been checked yet, so it is shown as uncertain.')))),
     (sibs.length > 0 || sibNote) && section('Brothers and sisters', sibs.length > 0 && h('ul', { class: 'rows' }, sibs.map(s => personRow(s.id, [years(P.get(s.id)), s.how].filter(Boolean).join(', ')))),
       sibNote && h('p', { class: 'muted quiet' }, sibNote)),
     sp.length > 0 && section(sp.length > 1 ? 'Spouses' : 'Spouse', h('ul', { class: 'rows' }, sp.map(s => {
       const m = anyLiving(p.id, s.id) ? '' : when(s.date, s.place);
       return personRow(s.id, m ? 'married ' + m : years(P.get(s.id)));
     }))),
-    kids.length > 0 && section('Children', h('ul', { class: 'rows' }, kids.map(k => personRow(k)))),
+    kids.length > 0 && section('Children', h('ul', { class: 'rows' }, kids.map(k => personRow(k, toldLink(k, p.id) && [years(P.get(k)), TOLD].filter(Boolean).join(', '))))),
     line && line.length > 2 && h('details', {}, h('summary', {}, `The line down to ${called(P.get(me))} (${line.length - 1} steps)`),
       h('ol', { class: 'linepath' }, line.map((i, n) => h('li', {}, h('button', { type: 'button', onclick: () => openPerson(i) }, h('i', {}, n || ''), P.get(i).name))))),
     arts.length > 0 && section('Artifacts', h('div', { class: 'thumbs' }, arts.map(a => h('button', { type: 'button', onclick: () => openArtifact(a.id) },
@@ -459,12 +463,12 @@ const tree = (function () {
   }
 
   /* Build the slots. Unknown parents become "gap" slots, so missing people show as empty wedges. */
-  function build(id, gen, path, line, childName, max) {
-    const n = { id, gen, path, line, childName, kids: [] };
+  function build(id, gen, path, line, childName, max, unsure) {
+    const n = { id, gen, path, line, childName, unsure, kids: [] };
     if (gen < max && (id || gen < 2)) {
       const p = P.get(id) || {}, name = id ? p.name : null;
       ['father', 'mother'].forEach((side, i) => n.kids.push(build(p[side] || null, gen + 1, path + 'fm'[i],
-        gen === 0 ? (i ? 3 : 1) : gen === 1 ? line + i : line, name, max)));
+        gen === 0 ? (i ? 3 : 1) : gen === 1 ? line + i : line, name, max, !!id && !!p[side] && toldLink(id, p[side]) && !P.get(p[side]).living)));
     }
     n.w = Math.max(id ? 1 : .4, n.kids.reduce((s, c) => s + c.w, 0));
     return n;
@@ -538,7 +542,7 @@ const tree = (function () {
     ext = [d3.extent(xs), d3.extent(ys)];
     const arc = d3.arc().innerRadius(d => d.r0).outerRadius(d => (d.gen ? d.r1 : R0 - 3)).startAngle(d => (d.gen ? d.a0 : 0)).endAngle(d => (d.gen ? d.a1 : 2 * Math.PI));
     const sibText = id => { const n = siblings(id).length; return n > 1 ? n + ' brothers and sisters' : n ? '1 brother or sister' : ''; };
-    const info = d => (d.id ? [P.get(d.id).name, [years(P.get(d.id)), sibText(d.id)].filter(Boolean).join(', ')] : [d.childName ? `${d.path.endsWith('f') ? 'Father' : 'Mother'} of ${d.childName}` : 'Unknown', 'not found yet']);
+    const info = d => (d.id ? [P.get(d.id).name, [years(P.get(d.id)), sibText(d.id), d.unsure && 'link ' + TOLD].filter(Boolean).join(', ')] : [d.childName ? `${d.path.endsWith('f') ? 'Father' : 'Mother'} of ${d.childName}` : 'Unknown', 'not found yet']);
     gw.selectAll('path').data(nodes, d => d.path).join('path')
       .attr('d', arc).attr('class', d => 'w ' + (!d.gen ? 'rootc' : d.id ? 'l' + (d.gen > 1 ? d.line : 0) : 'gap'))
       .attr('fill-opacity', d => (d.id && d.gen > 1 ? (d.gen % 2 ? .82 : 1) : null))
@@ -548,7 +552,7 @@ const tree = (function () {
       .on('pointerleave', e => { if (e.pointerType === 'mouse') hideTip(); })
       .on('click', (e, d) => { if (e.pointerType === 'mouse' && d.id) hideTip(); else showTip(e.clientX, e.clientY, ...info(d), 1600); if (d.id) openPerson(d.id, true); })
       .on('keydown', keys);
-    gd.selectAll('path').data(nodes.filter(d => d.id && d.gen && P.get(d.id).status === 'open'), d => d.path).join('path').attr('class', 'dash')
+    gd.selectAll('path').data(nodes.filter(d => d.id && d.gen && (P.get(d.id).status === 'open' || d.unsure)), d => d.path).join('path').attr('class', 'dash')
       .attr('d', d3.arc().innerRadius(d => d.r0 + 3).outerRadius(d => d.r1 - 3).startAngle(d => d.a0).endAngle(d => d.a1));
     const labs = nodes.filter(n => n.id).map(n => Object.assign({ n }, label(n) || { fs: 0 })).filter(l => l.fs);
     gl.selectAll('text').data(labs, d => d.n.path).join('text').attr('class', d => 'lab' + (d.n.gen ? '' : ' rootl')).attr('font-size', d => d.fs)
@@ -660,7 +664,7 @@ const family = (function () {
     const kids = byBirth([...new Set(ids.flatMap(i => kidsOf.get(i) || []))]);
     const u = { a, mates, gen, path, note, count: kids.length, kids: [] };
     u.open = flips.has(path) ? flips.get(path) : all || gen < DEEP - 1;
-    if (u.open) u.kids = kids.map((k, i) => build([k], gen + 1, path + '.' + i, childNote(k, a, mates)));
+    if (u.open) u.kids = kids.map((k, i) => build([k], gen + 1, path + '.' + i, [childNote(k, a, mates), ids.concat(mates).some(m => !P.get(m).living && toldLink(k, m)) && 'link ' + TOLD].filter(Boolean).join(', ')));
     return u;
   }
   function childNote(id, a, mates) {       // only needed when the card before it does not make the parents plain
@@ -1078,7 +1082,7 @@ const choosePerson = (function () {
     const q = plain(input.value).split(/\s+/).filter(Boolean);
     const hits = F.people.filter(p => only(p.id)).filter(p => { const t = plain(p.name + ' ' + years(p)); return q.every(w => t.includes(w)); })
       .sort((a, b) => ((centreUp.get(a.id) || { n: 99 }).n - (centreUp.get(b.id) || { n: 99 }).n) || a.name.localeCompare(b.name));
-    list.replaceChildren(...hits.map(p => h('li', {}, h('button', { type: 'button', onclick: () => { search.hidden = true; if (then) then(p.id); else openPerson(p.id, true); } }, h('b', {}, p.name), h('small', {}, years(p))))),
+    list.replaceChildren(...hits.map(p => h('li', {}, h('button', { type: 'button', 'data-id': p.id, onclick: () => { search.hidden = true; if (then) then(p.id); else openPerson(p.id, true); } }, h('b', {}, p.name), h('small', {}, years(p))))),
       ...(hits.length ? [] : [h('li', {}, h('span', { class: 'static' }, 'No one by that name yet.'))]));
     list.scrollTop = 0;
   }

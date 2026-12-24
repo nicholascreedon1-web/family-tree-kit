@@ -2,7 +2,7 @@
 
 You rule on one question: should a fact already marked confirmed on the tree be changed? No person decides this after you, so the ruling has to stand on records.
 
-This is work for the strongest model available. You are never the one that proposed the change, checked it, or handled the packet it came in. Without a separate agent, use a new chat that has seen none of it.
+This is work for the strongest model your tool lets you choose. You are never the one that proposed the change, checked it, or handled the packet it came in. Without a separate agent, use a new chat that has seen none of it.
 
 ## What you are given
 

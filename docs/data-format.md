@@ -21,7 +21,7 @@ Each file holds a list of records. `people.json` can be joined by `people-<anyth
 
 A field that is not listed here stops the build, because almost everything in these files becomes public. Notes, grades, quotations and contact details belong in `research/`.
 
-Ids are lower case with hyphens, and unique. A person is `surname-given-birthyear`, with `u` when the year is unknown. A woman goes under her birth surname when it is known. A living person's id has no year. Once an id is used it never changes, even if the year turns out wrong.
+Ids are lower case with hyphens, and unique. A person is `surname-given-birthyear`, with `u` when the year is unknown. A woman goes under her birth surname when it is known. When it is not, use her married name and say so in the bio. A year that is only "about" goes in without "abt". A living person's id has no year. Once an id is used it never changes, even if the year turns out wrong.
 
 ## 2. Dates and places
 
@@ -41,7 +41,8 @@ Places: write the same place the same way everywhere, from small to large: `Berg
 ```
 
 - `father` and `mother` are ids, or `null` when not known. The parents need their own records.
-- `spouses`: write it on one of the two or on both. `date` and `place` may be empty.
+- `spouses`: write it on one of the two or on both, when a record says they were married. `date` and `place` may be empty. The site shows the parents of a child side by side in any case. A marriage with a date or a place needs a `spouse` row in the checks, and the build reminds you of one that has none.
+- `sources` needs at least one that is a record. Someone known only from memory, or from an online tree, is not on the tree yet.
 - `status`: `confirmed` (PROVEN), `open` (LIKELY, shown as uncertain, with the gap stated in the bio) or `compiled` (from a printed genealogy nobody has checked against records). When a parent link is only LIKELY, the parent and everyone above are `open`.
 - `events` is optional: where they lived, worked, served or sailed. It feeds the map and the life events in the timeline.
 - `nickname` is optional: what the family called them.
@@ -56,6 +57,8 @@ Places: write the same place the same way everywhere, from small to large: `Berg
 
 `adult` has to be `true`. It is never published. Leave out anyone under 18.
 
+The link from someone living to a parent may rest on the family's word. The build works out which links have no proven row in `checks.json` and marks them, so there is nothing to write here. The rule, and how the site shows it, is under "Links through living people" in `guide/references/research-playbook.md`.
+
 ## 4. Sources
 
 ```json
@@ -63,7 +66,7 @@ Places: write the same place the same way everywhere, from small to large: `Berg
  "author": "Port of Halifax", "year": 1912, "url": "https://example.org/the-record", "kind": "record"}
 ```
 
-`kind` is `record`, `census`, `newspaper`, `book`, `web`, `tree` or `family`. The title must be exact enough for someone else to find the record. `url` is the record's own page, or empty for something offline. Titles are public, so no living names in them.
+`kind` is `record`, `census`, `newspaper`, `book`, `web`, `tree` (an online tree) or `family` (what the family tells). A certificate, funeral card or gravestone photograph that the family owns is a `record`. The title must be exact enough for someone else to find the record. `url` is the record's own page, or empty for something offline. Titles are public, so no living names in them.
 
 ## 5. Checks
 
@@ -75,7 +78,8 @@ One row for each parent link between two people who have died, and one for the d
  "verdict": "confirmed", "grade_after": "PROVEN", "checked_by": "independent-agent", "date": "2027-01-15"}
 ```
 
-- `link` is `father`, `mother` or `death`. For a death, `to` is empty. A `spouse` row, for a marriage that a line hangs from, is welcome here too, though the build does not ask for it. A link to someone living needs no row.
+- `link` is `father`, `mother`, `death` or `spouse`. For a death, `to` is empty. A `spouse` row is for a marriage that is given a date or a place, or that a line hangs from. The build reminds you of a missing one and does not stop.
+- A link between someone living and a parent needs no row to go on the tree. With a PROVEN row it is shown as certain, and without one as resting on the family's word. In `read`, write only the name and the relationship of the living person.
 - `seen_as` is `image`, `index`, `snippet` or `notes-only`. `verdict` is `confirmed`, `corrected`, `not confirmed`, `wrong` or `not checked`. `guide/references/checker.md` explains them.
 - `grade_after` is `PROVEN` or `LIKELY`. PROVEN needs `confirmed` or `corrected`, an opened record and the words read in it. A link that came back `wrong`, or as a LEAD, is taken out of the tree and noted under "Rejected" in `research/`.
 - `checked_by` is `independent-agent` (a separate agent or a new chat that saw only the claims) or `fresh-pass` (the same agent in a second pass). Be honest about which.
@@ -88,7 +92,7 @@ Write only what a check really found. A made-up row is worse than a missing one.
 {"id": "bergen", "name": "Bergen, Norway", "lat": 60.3913, "lon": 5.3221, "region": "Norway"}
 ```
 
-`lat` is north and `lon` is east, so the Americas have a negative `lon`. Two to four decimals are enough. `region` is the heading under which the map can show it alone, usually the country, or the state if the family stayed in one country. If a place cannot be located, leave it out.
+`lat` is north and `lon` is east, so the Americas have a negative `lon`. Two to four decimals are enough. Take them from a source and not from memory, for example the place's page on Wikipedia or a search at https://www.openstreetmap.org, and look at the pin afterwards. `region` is the heading under which the map can show it alone, usually the country, or the state if the family stayed in one country. If a place cannot be located, leave it out.
 
 ## 7. Artifacts
 
@@ -147,25 +151,33 @@ One object: `title`, `intro`, `sections` (each with a `heading` and a list of `p
 | `map` | `tiles` is the address of the map pictures, `credit` and `credit_url` the line shown on the map, `max_zoom` how far in it goes |
 | `demo` | `true` only for the invented family |
 
-**The map.** The background comes from OpenStreetMap's own servers while someone is looking at the Places view. There is nothing to prepare and no key. Those servers are run by volunteers: light family use is welcome, the credit line has to stay, and they can see the visitor's network address. To use another provider, put its address in `tiles`, with `{z}`, `{x}` and `{y}`, and its credit in `credit`. With `tiles` empty, the pins stand on a grid of latitude and longitude. The map has to be opened through a web address, `http://localhost:8000` included. If you open `index.html` as a file, OpenStreetMap may refuse.
+**The map.** The background comes from OpenStreetMap's own servers while someone is looking at the Places view. There is nothing to prepare and no key. Those servers are run by volunteers: light family use is welcome, the credit line has to stay, and they can see the visitor's network address. To use another provider, put its address in `tiles`, with `{z}`, `{x}` and `{y}`, and its credit in `credit`. With `tiles` empty, the pins stand on a grid of latitude and longitude. The map has to be opened through a web address, such as the one `tools/preview.py` gives. If you open `index.html` as a file, OpenStreetMap may refuse.
 
 ## 11. The gates, and what to do when one stops you
 
 | Rule | What it means | What to do |
 |---|---|---|
-| living | A living person's record holds more than a name and links, or a story, picture or bio names them | Take the details out |
+| living | A living person's record holds more than a name and links, or their name stands in a bio, story, highlight, picture text, source or place. In the summary a name alone is allowed, and a name with a date, a place or another detail in the same sentence is not | Take the name or the details out |
+| do-not-publish | A name from `research/do-not-publish.txt` is somewhere in the public data | Take it out |
+| no-record | Someone who has died has no source that is a record | Keep them in `research/` until there is one |
 | under-18 | Nobody has said that a living person is an adult | Add `"adult": true` if it is so. If not, leave them out |
 | maybe-living | No death on record, and nothing shows a birth more than 110 years ago | Find the death, use a date that shows their age, such as `bef 1900`, or mark them as living |
 | recent-death | Born in the last 110 years and shown as dead without a source and a check | Find and check a record of the death, or mark them as living |
 | picture | It comes from a site that does not allow republishing, or has no source | Take it out, or say where it is from |
 | private | A field from a packet or from notes is about to become public | Move it to `research/` |
 | unchecked | A parent link has no row in `checks.json`, or the row does not support the grade | Have it checked |
+| first-name | The first name alone of someone living, beside a date, a place or another detail | Reword it. If it is about somebody else, see below |
+| recent-birth | A text gives a birth in the last 110 years that belongs to nobody on the tree who has died | Take it out if the person may be living |
+| living-words | Words such as "still lives" or "survived by" and a name | Take it out, or write "survived by family" |
+| contact | An email address or a phone number | Take it out |
 | age | A parent was under 13 or over 75, or had died | Usually a wrong link. For a true exception, see below |
 | field, reference | A misspelled field, or an id that does not exist | Correct it |
 | warning | `merge.py` dropped or could not read something, or an id is used twice | Correct it |
 | counts | There are fewer people, sources, pictures or stories than in the last commit | Find what was lost. If it was on purpose, build with `--removal "the reason"` |
 
-A true fact that looks impossible, such as a father of 78, goes in `data/gates-allow.txt` with the record that proves it. The first seven rules in the table have no exceptions, and a line for them in that file does nothing.
+A true fact that looks impossible, such as a father of 78, goes in `data/gates-allow.txt` with the record that proves it. So does a text that one of the last word rules stopped by mistake, with a line that says who it is really about. The first nine rules in the table, down to `unchecked`, have no exceptions, and a line for them in that file does nothing.
+
+**What the text rules can and cannot catch.** They read every text on the site for the names of people marked as living, also with other accents, capitals or hyphens, and for the names on the private list. They do not understand what they read. They cannot know about a living person who is neither on the tree nor on the list, a nickname nobody wrote down, a misspelled name, "his youngest daughter in Ohio", or a detail in the next sentence. They cannot read the words inside a picture. When a first name is shared with someone who has died, they only print a note. So put every name that must stay off on the private list, and read every new sentence and picture yourself before you publish.
 
 ## 12. Corrections as scripts
 

@@ -11,6 +11,7 @@ import os, re, shutil, sys
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, B + "/guide/scripts")
 import config
+from gates import PRIVATE_NAMES, flat as plain, lines
 from make_index import index_text, load_site
 GUIDE = B + "/guide"
 PARTS = ("references", "assets", "scripts")
@@ -73,6 +74,7 @@ def main():
             rows.append(line)
     files[page] = "".join(rows)
     trouble = [f"{n}: {', '.join(hit)}" for n, t in files.items() if (hit := private(t, names, ids, dead))]
+    trouble += [f"{n}: {x}, from research/do-not-publish.txt" for n, t in files.items() for x in lines(PRIVATE_NAMES) if plain(x).strip() and plain(x) in plain(t)]
     trouble += [f"{n}: a gap marked {{{{...}}}} was never filled in" for n, t in files.items() if n.endswith(".md") and re.search(r"\{\{[A-Z_]+\}\}", t)]
     if trouble:
         sys.exit("STOPPED, nothing was copied. Take these out of guide/ first:\n  " + "\n  ".join(trouble))

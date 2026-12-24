@@ -17,6 +17,7 @@ Then:
    - `anchor.tree_ids` is empty, and `anchor.note` says "A new tree. The person at the centre is in living_links."
    - `living_links` has the person at the centre first, with `own_view` as `yes`, and then every living adult between them and the people who have died, by name only
    - `index_date` is today's date
+   - the link from the last living person to the first who has died shows as uncertain, unless a check row proves it from a record. A grandparent with no record at all goes under `leads` and not under `people`
    - go through the checklist at the end of `packet-format.md` by hand
 5. **Give it to the person** as a file, `family-packet-<surname>-<date>.txt`, or in one code block. Update it after every generation and say: "Please keep this. If this chat stops, start a new one with the same link and attach this file, and it will carry on."
 

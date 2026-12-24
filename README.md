@@ -31,11 +31,11 @@ The kit comes with a small invented family, so there is something to look at bef
 
 ## What makes it different
 
-Every person on the tree is backed by a record. Every link from child to parent is checked a second time, by an agent that did not do the research where your tool allows it, and is graded for how sure it is. What is uncertain is shown as uncertain. Living people appear by name only, children are left off, and the build stops if that rule is broken.
+Every person on the tree is backed by a record. Every link between people who have died is checked a second time, by an agent that did not do the research where your tool allows it, and is graded for how sure it is. What is uncertain, or rests only on the family's word, is shown as such. Living people appear by name only, children are left off, and the build checks that before anything is published.
 
 ## What it costs
 
-The kit is free. You pay for your own assistant's usage, and research uses a good deal of it, so expect several sittings. Hosting a site this small can be free. Most sources are free, a few want a free account, and your assistant should ask before anything costs money.
+The kit is free to use, change and share, under the MIT licence ([LICENSE](LICENSE)). You pay for your own assistant's usage, and research uses a good deal of it, so expect several sittings. Hosting a site this small can be free. Most sources are free, a few want a free account, and your assistant should ask before anything costs money.
 
 ## For assistants, and for the curious
 

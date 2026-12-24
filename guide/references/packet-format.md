@@ -60,7 +60,7 @@ New people who have died. Anyone already on the tree is referred to by the id in
  "death_evidence": [], "possible_match": "", "match_note": ""}
 ```
 
-- **id**: lower case, `surname-given-birthyear`, with `u` for an unknown year. A married woman goes under her birth surname when it is known. Once an id is on the tree it never changes, even if the name or the year turns out to be different. The year in it is only a label.
+- **id**: lower case, `surname-given-birthyear`, with `u` for an unknown year. A year that is only "about" is written as it is, without "abt". A married woman goes under her birth surname when it is known. When it is not, use her married name, and say so in the bio. Once an id is on the tree it never changes, even if the name or the year turns out to be different. The year in it is only a label.
 - **dates**: `1850-03-02`, `1850-03` or `1850`, with `abt`, `bef`, `aft` or `bapt` in front if needed, or `abt 1841 to 1846`. Use `bapt` when the record is a baptism. Leave empty when unknown, and never guess.
 - **grade**: how sure it is that this person belongs on this tree. PROVEN needs an unbroken chain of PROVEN links back to someone already there. If a person is solid but a parent link of theirs is LIKELY, the doubt sits on the parent, and the bio states it.
 - **death_evidence**: sources for the death. Required for anyone who counts as living without it, together with a `death` row in the check. Family memory is not enough.
@@ -84,7 +84,7 @@ New people who have died. Anyone already on the tree is referred to by the id in
  "quote": "a few key words as written"}
 ```
 
-`kind` is `record`, `census`, `newspaper`, `book`, `web`, `tree` (someone's online tree) or `family` (told or owned by the family). `access` is `open`, `free-account`, `paid` or `offline`. The title must be exact enough to find the record again without your session.
+`kind` is `record`, `census`, `newspaper`, `book`, `web`, `tree` (someone's online tree) or `family` (what the family tells). A certificate, funeral card, obituary or gravestone photograph that the family owns is a `record` or a `newspaper`, and not `family`. `access` is `open`, `free-account`, `paid` or `offline`. The title must be exact enough to find the record again without your session.
 
 ## stories and images
 
@@ -97,7 +97,7 @@ A story is a short true episode built only from sources. `may_publish` is `true`
 
 ## living_links
 
-Living adults who link the contributor to the tree, and the contributor. The rule is in `GUIDE.md`.
+Living adults who link the contributor to the tree, and the contributor. A link from one of them to someone who has died shows as uncertain on the site until a check row proves it from a record, as "Links through living people" in `research-playbook.md` explains. The rule is in `GUIDE.md`.
 
 ```json
 {"id": "surname-given", "name": "Name only", "sex": "F", "father": "id or empty", "mother": "id or empty", "adult": "yes", "own_view": "yes"}

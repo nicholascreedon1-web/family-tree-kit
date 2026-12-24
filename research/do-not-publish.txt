@@ -1,0 +1,6 @@
+# Names that must never appear on the site: anyone under 18, anyone who asked to be left off, and anyone the family wants kept out.
+# One name on each line, as it might be written. Put other forms on lines of their own, with the short form and the nickname:
+#   Anna Maria Lindqvist
+#   Annie Lindqvist
+# Only the name: no ages, no dates, no reasons. This file is private and never published. The build stops if any of these names is
+# anywhere in the public data. Lines that start with # are ignored.

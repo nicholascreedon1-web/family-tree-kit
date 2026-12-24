@@ -7,7 +7,7 @@ Aim: the names, the rough dates and places, and the leads that only the family h
 1. Whose tree is this? Who should be in the middle, and what do people call them? It has to be a living adult who is happy to be named.
 2. What were their parents called, with their mother's name before she married?
 3. The same for all four grandparents. These are the four lines.
-4. What should the site be called?
+4. What should the site be called? Suggest a title, and let them choose.
 
 ## Then each grandparent's line, one at a time
 
@@ -20,17 +20,17 @@ Aim: the names, the rough dates and places, and the leads that only the family h
 
 **For each person who might be alive, ask early and kindly: "Has she died, as far as you know?"**
 
-- **Yes.** Research may go ahead. If they were born in the last 110 years, they go on the tree as someone who has died only when a record of the death is found. Until then they are on it by name only, and the site would call them living, so ask for a record straight away. An obituary, a funeral card, a certificate or a photograph of the gravestone is enough.
+- **Yes.** Research may go ahead. If they were born in the last 110 years, they go on the tree as someone who has died only when a record of the death is found. Until then they are left off, and the chart shows that place as not found yet, so ask for a record straight away. An obituary, a funeral card, a certificate or a photograph of the gravestone is enough.
 - **No, or not sure.** Do not research them. They can be on the tree by name only, if they are over 18.
-- Children are left off entirely. Do not write their names down anywhere.
+- Children are left off entirely. If you learn a child's name, put it in `research/do-not-publish.txt`, the name and nothing else, and nowhere besides. The build then stops if it ever turns up in the public data. Do the same for anyone who wants to be left off.
 
-Ask whether any part of the family story is painful or private. Facts about people who have died are stated plainly when a record says so, but it is their family, and they decide what is published.
+Ask whether any part of the family story is painful or private. Facts about people who have died are stated plainly when a record says so, but it is their family, and they decide what is published. Write the answer in `research/status.md`, and ask again before you make a story or a highlight of an early death, an illness, a separation or anything of that kind.
 
 ## What to do with the answers
 
-Family memory is a lead, not proof, however sure people are. Write it down in the person's own words in `research/family-memories.md`, with the relationship of the one who said it ("a granddaughter") and not a name. It is private and never published as it stands. A memory often says where to look, and it is worth keeping for its own sake.
+Family memory is a lead, not proof, however sure people are. For people who have died, write it down in the person's own words in `research/family-memories.md`. If the words give a date, a place or an illness of someone living, leave that part out. Give each memory the relationship of the one who said it ("a granddaughter") and not a name. It is private and never published as it stands. A memory often says where to look, and it is worth keeping for its own sake.
 
-Living people who link the person to the first ancestor who has died go straight into `data/people.json`, by name only.
+Living people who link the person to the first ancestor who has died go straight into `data/people.json`, by name only. "Links through living people" in `guide/references/research-playbook.md` says how those links are shown.
 
 If the person has a tree from another program, a GEDCOM file or a printed one, read it as a list of leads. Take one line at a time through the research and the check like anything else. Nothing is imported in bulk.
 

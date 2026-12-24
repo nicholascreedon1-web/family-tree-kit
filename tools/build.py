@@ -2,7 +2,7 @@
 """Build the site. This is the only command needed, and the only right order.
 
   python3 tools/build.py                      every step: corrections, merge, gates, indexes, browser test
-  python3 tools/build.py --publish            the same, but public/ is written and the browser test runs on that. Run once before publishing.
+  python3 tools/build.py --publish            the same, and public/ is replaced by the new site, but only after every test has passed
   python3 tools/build.py --removal "reason"   allow fewer records than the last committed build, for a deliberate removal
   python3 tools/build.py --no-browser         leave the browser test out. For trying things only, never before publishing.
   python3 tools/build.py --publish --no-browser-because "reason"
@@ -40,7 +40,7 @@ def run(name, *args, quiet=False):
     if out and (not quiet or r.returncode):
         print(out)
     if r.returncode:
-        sys.exit(f"\nBUILD FAILED at {name} (exit code {r.returncode}). Nothing after it was run, and nothing may be published.")
+        sys.exit(f"\nBUILD FAILED at {name} (exit code {r.returncode}). Nothing after it was run. public/ is as it was before, so there is nothing new to commit there.")
     print(f"   ok, {time.time() - start:.0f} s", flush=True)
     return r.stdout
 
@@ -48,7 +48,7 @@ def run(name, *args, quiet=False):
 def browser(*args):
     out = run("tools/check_app.py", *args)
     if not re.search(r"^Problems: 0$", out, re.M):
-        sys.exit("\nBUILD FAILED: the browser test did not end with 'Problems: 0'.")
+        sys.exit("\nBUILD FAILED: the browser test did not end with 'Problems: 0'. public/ is as it was before.")
 
 
 def main():
@@ -87,14 +87,15 @@ def main():
     run(INDEX, "site/data.js", "guide/assets/tree-index.tsv")
     run(INDEX, "site/data.js", "data/tree-index-full.tsv", "--full")
     if a.publish:                                    # the same app and data with the pictures as published, so one test covers both
-        run("tools/make_public.py")
+        run("tools/make_public.py")                  # into scratch/public-new. public/ stays as it was until everything has passed
         if not blind:
-            browser("public")
+            browser("scratch/public-new")
+        run("tools/make_public.py", "--swap")
     elif not blind:
         browser()
     if a.publish and blind:
-        print(f"\nBUILD OK, but public/ has NOT been tested in a browser: {a.no_browser_because.strip()}\nOpen it (python3 -m http.server -d public 8000, then "
-              "http://localhost:8000) and look at every view, on a wide window and a narrow one, before it goes anywhere.")
+        print(f"\nBUILD OK, but public/ has NOT been tested in a browser: {a.no_browser_because.strip()}\nOpen it with "
+              "python3 tools/preview.py and look at every view, on a wide window and a narrow one, before it goes anywhere.")
     else:
         print("\nBUILD OK" + (" (without the browser test, so not to be published)" if blind else ", and public/ is ready" if a.publish else ""))
 

@@ -36,7 +36,7 @@ When you think a line is finished, work through this ladder and write one entry 
 7. **The same record somewhere else,** or the page images when the index finds nothing.
 8. **A person.** Something only a relative, an archive or an account can supply.
 
-**One fresh-eyes attempt.** Then give the line a second attempt by someone who has not worked on it: a new helper on the strongest model, or the next sitting if you have none. Give it the generation table and the list of what was tried, and ask only: "What has not been tried?"
+**One fresh-eyes attempt.** Then give the line a second attempt by someone who has not worked on it: a new helper, on the strongest model your tool lets you choose, or the next sitting if you have none. Give it the generation table and the list of what was tried, and ask only: "What has not been tried?"
 
 **When to stop.** After two full attempts with nothing new, the line is `exhausted`. If the next step needs a person or a reply, it is `waiting`. Running out of allowance is a pause and not a stop: write `paused` and the next rung. In every case name the record that would settle it.
 
@@ -54,6 +54,18 @@ Pushing means more searching, never a lower standard. If a grade goes up during 
 
 Some people on the tree have the status `compiled`. It means a printed genealogy or town history that nobody has checked against original records. Grade such a link LIKELY and say so. A record that proves a compiled link is a welcome change of `status`.
 
+### Links through living people
+
+This is the one place that states the rule. The other documents point here.
+
+1. **Between two living people.** The family's word is enough, because they know it first hand. The site shows both by name, and the panel says "on the family's word". Nothing about them is researched.
+2. **From someone living up to someone who has died.** The person who has died needs at least one record of their own, like everybody else. The link may at first rest on the family's word. Then the site draws it as uncertain, with a dashed outline and a sentence that says why, whatever the status of the parent. It becomes certain when a record that names both has been checked, such as an obituary that lists the living child, and the link has a PROVEN row in `data/checks.json`. Ask for that obituary early.
+3. **The uncertainty stays on that one link.** The people further up keep the grades their own records give them.
+4. **A grandparent known only from family memory is not on the tree.** Keep them in `research/`. One record is enough to put them on, and it may be something the family owns: a certificate, a funeral card, an obituary, a photograph of the gravestone. Until then the chart shows a place that is "not found yet". Someone who has died is never entered as living to get round this.
+5. **Between two people who have died** there is no exception. The link needs a checked record, and family memory is a LEAD.
+
+The build enforces all of this except the honesty of the check rows: it marks the links itself, and it stops when someone who has died has no record.
+
 Stronger and weaker evidence, roughly in order:
 
 1. An original record made at the time by someone who knew: a register entry, a certificate, a will naming children.
@@ -67,6 +79,7 @@ Two independent records agreeing are worth more than one good one. When records 
 ## 4. Traps
 
 - **Common names.** A Smith in a big city is nobody until a record ties them to ours.
+- **Two children of the same name.** Several families in one town may have a daughter Rosa of the same age. Write down every household that fits, and find the record that names the parent. That record picks the family, not the likeliest story.
 - **Five generations on one guess.** A long, well-documented family was once hung on a single repaired join and had to be taken off again.
 - **A name in the "father" column is not always a father.** Read later corrections and margins as separate statements, made by someone else at another time.
 - **Marriage intentions are not marriages.** Say which the record is.

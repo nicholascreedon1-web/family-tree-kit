@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
-"""Write public/, the finished site exactly as it is published: one plain folder that any web host can serve.
+"""Make the finished site exactly as it is published: one plain folder that any web host can serve.
 
-  python3 tools/make_public.py        run by tools/build.py --publish
+  python3 tools/make_public.py            write it to scratch/public-new, where it is tested. public/ is not touched
+  python3 tools/make_public.py --swap     make public/ the same as scratch/public-new
+
+tools/build.py --publish runs both, the second only when the gates and the browser test have passed.
 
 Search engines are asked to stay out, pictures become WebP at a sensible size, and files no longer needed are removed. Pictures
 that have not changed are left alone, so an unchanged build changes no file."""
-import html, io, json, os, re, sys
+import html, io, json, os, re, shutil, sys
 from PIL import Image, ImageOps
 import config, stamps
 ROOT = config.B
-SITE, PUBLIC = ROOT + "/site", ROOT + "/public"
+SITE, PUBLIC, NEW, PENDING = ROOT + "/site", ROOT + "/public", ROOT + "/scratch/public-new", ROOT + "/scratch/public-stamps.json"
 LONG, TALL, QUALITY, THUMB = 1600, 2600, 72, 480           # full pictures: at most LONG wide and TALL high, so tall pages stay readable
 
 
@@ -42,10 +45,48 @@ def main():
     webname = lambda n: re.sub(r"\.jpe?g$", ".webp", n, flags=re.I)
     if len({webname(n) for n in local}) != len(local):
         sys.exit("Two pictures would get the same name")
-    parts = app_files(config.load())
+    shutil.rmtree(NEW, ignore_errors=True)
+    parts, pending = app_files(config.load()), {}
     parts["data.js"] = re.sub(r'"(img/[^"]+?)\.jpe?g"', r'"\1.webp"', data, flags=re.I).encode()
-    made = 0
+    def put(n, c):
+        os.makedirs(os.path.dirname(f"{NEW}/{n}"), exist_ok=True)
+        with open(f"{NEW}/{n}", "wb") as f:
+            f.write(c)
     for n, c in parts.items():
+        put(n, c)
+    for n in local:
+        src, out = f"{SITE}/{n}", f"{PUBLIC}/{webname(n)}"
+        wide, tall = (THUMB, 10 ** 6) if n.startswith("img/thumb/") else (LONG, TALL)
+        if stamps.fresh(out, [src], [wide, tall, QUALITY]):            # unchanged since it was last published
+            with open(out, "rb") as f:
+                put(webname(n), f.read())
+            continue
+        with Image.open(src) as im:
+            im = ImageOps.exif_transpose(im).convert("RGB")
+            k = min(1, wide / im.width, tall / im.height)
+            if k < 1:
+                im = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS)
+            b = io.BytesIO()
+            im.save(b, "WEBP", quality=QUALITY, method=6)
+        put(webname(n), b.getvalue())
+        pending["public/" + webname(n)] = stamps.stamp([src], [wide, tall, QUALITY])
+    with open(PENDING, "w", encoding="utf-8") as f:
+        json.dump(pending, f)
+    size = sum(os.path.getsize(f"{NEW}/{n}") for n in listing(NEW))
+    print(f"scratch/public-new: {len(listing(NEW))} files, {size / 1e6:.1f} MB, {len(local)} pictures. public/ is not changed yet.")
+
+
+def listing(folder):
+    return {os.path.relpath(os.path.join(d, n), folder).replace(os.sep, "/") for d, _, names in os.walk(folder) for n in names}
+
+
+def swap():
+    if not os.path.isfile(PENDING) or "index.html" not in listing(NEW):
+        sys.exit("There is no finished site in scratch/public-new")
+    made, want, gone = 0, listing(NEW), 0
+    for n in sorted(want):
+        with open(f"{NEW}/{n}", "rb") as f:
+            c = f.read()
         out = f"{PUBLIC}/{n}"
         if os.path.exists(out):
             with open(out, "rb") as f:
@@ -55,34 +96,16 @@ def main():
         with open(out, "wb") as f:
             f.write(c)
         made += 1
-    for n in local:
-        src, out = f"{SITE}/{n}", f"{PUBLIC}/{webname(n)}"
-        wide, tall = (THUMB, 10 ** 6) if n.startswith("img/thumb/") else (LONG, TALL)
-        if stamps.fresh(out, [src], [wide, tall, QUALITY]):
-            continue
-        with Image.open(src) as im:
-            im = ImageOps.exif_transpose(im).convert("RGB")
-            k = min(1, wide / im.width, tall / im.height)
-            if k < 1:
-                im = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS)
-            b = io.BytesIO()
-            im.save(b, "WEBP", quality=QUALITY, method=6)
-        os.makedirs(os.path.dirname(out), exist_ok=True)
-        with open(out, "wb") as f:
-            f.write(b.getvalue())
-        stamps.done(out, [src], [wide, tall, QUALITY])
-        made += 1
-    want, gone = {*parts, *map(webname, local)}, 0
-    for folder, _, names in os.walk(PUBLIC):
-        for n in names:
-            path = os.path.join(folder, n)
-            if os.path.relpath(path, PUBLIC).replace(os.sep, "/") not in want:
-                os.remove(path)
-                gone += 1
+    for n in listing(PUBLIC) - want:
+        os.remove(f"{PUBLIC}/{n}")
+        gone += 1
+    with open(PENDING, encoding="utf-8") as f:
+        stamps.S.update(json.load(f))
     stamps.save()
-    size = sum(os.path.getsize(f"{PUBLIC}/{n}") for n in want)
-    print(f"public/: {len(want)} files, {size / 1e6:.1f} MB, {len(local)} pictures. {made} written, {gone} removed.")
+    os.remove(PENDING)
+    shutil.rmtree(NEW)
+    print(f"public/: {len(want)} files. {made} written, {gone} removed.")
 
 
 if __name__ == "__main__":
-    main()
+    swap() if sys.argv[1:] == ["--swap"] else main()

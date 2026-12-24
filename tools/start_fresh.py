@@ -4,7 +4,7 @@
   python3 tools/start_fresh.py --name "Full Name" --called "First name" --sex F --title "The ... family tree" [--owner "Name"]
 
 The person at the centre is a living adult, so only the name goes in. It removes the demo's people, sources, places, pictures and
-stories and the built site, and fills in family.config.json. It works once: when the demo is gone it refuses to run."""
+stories, the built site and its screenshots, and fills in family.config.json. It works once: when the demo is gone it refuses to run."""
 import argparse, glob, json, os, re, shutil, sys, unicodedata
 import config
 B = config.B
@@ -32,7 +32,7 @@ def main():
     pid = "-".join([words[-1], *words[:1]]) if len(words) > 1 else "centre-" + (words[0] if words else "person")
     for f in glob.glob(B + "/data/*.json"):
         os.remove(f)
-    for folder in ("site/img", "public"):
+    for folder in ("site/img", "public", "scratch"):         # scratch/ holds screenshots of the demo
         shutil.rmtree(f"{B}/{folder}", ignore_errors=True)
     os.makedirs(B + "/site/img")
     open(B + "/site/img/.gitkeep", "w").close()

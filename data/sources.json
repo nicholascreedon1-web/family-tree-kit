@@ -1,6 +1,7 @@
 [
  {"id": "demo-marriage-1948", "title": "Duluth marriage register, 1948, page 61, line 4 (invented for the demo)", "author": "City of Duluth", "year": 1948, "url": "", "kind": "record"},
  {"id": "demo-obit-1998", "title": "Obituary of Barnaby Quillfeather, The Duluth Daily Example, 4 November 1998, page 7 (invented for the demo)", "author": "The Duluth Daily Example", "year": 1998, "url": "", "kind": "newspaper"},
+ {"id": "demo-obit-1987", "title": "Obituary of Magnus Lanternby, The Duluth Daily Example, 7 September 1987, page 9 (invented for the demo)", "author": "The Duluth Daily Example", "year": 1987, "url": "", "kind": "newspaper"},
  {"id": "demo-stone", "title": "Gravestones of the example cemetery, rows 2 and 5 (invented for the demo)", "author": "Cemetery list", "year": 2012, "url": "", "kind": "web"},
  {"id": "demo-baptisms-halifax", "title": "Baptisms at the example church, Halifax, 1918, entry 203 (invented for the demo)", "author": "Parish register", "year": 1918, "url": "", "kind": "record"},
  {"id": "demo-licence-1946", "title": "Harbour pilot licence of Magnus Lanternby, number 77 (invented for the demo)", "author": "Port of Duluth", "year": 1946, "url": "", "kind": "record"},

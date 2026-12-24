@@ -192,13 +192,13 @@ def main():
     kept = [dict({k: s.get(k) for k in SOURCE}, id=ids[s["id"]]) for s in p["sources"]
             if ids[s["id"]] in used and ids[s["id"]] not in have.values()]
 
-    # The check rows that data/checks.json needs: parent links and recent deaths, also those that came in as a change
+    # The check rows that data/checks.json needs: parent links, marriages and recent deaths, also those that came in as a change
     checks, on = [], {f"change {n}": c for n, c in enumerate(p["changes"], 1)}
     for c in p["check"]["claims"]:
         link, about, to = c["link"], swap.get(c["about"], c["about"]), swap.get(c["to"], c["to"])
         if link == "change" and on[about]["field"] in ("father", "mother"):
             link, about, to = on[about]["field"], on[about]["tree_id"], on[about]["proposed"]
-        if link in ("father", "mother", "death") and c["verdict"] != "wrong" and c["grade_after"] != "LEAD":
+        if link in ("father", "mother", "death", "spouse") and c["verdict"] != "wrong" and c["grade_after"] != "LEAD":
             checks.append({"about": about, "link": link, "to": "" if link == "death" else to, "sources": [ids[s] for s in c["sources"]],
                            **{k: c[k] for k in ("seen_as", "read", "ties", "against", "verdict", "grade_after")}, "checked_by": p["check"]["mode"], "date": p["date"]})
 

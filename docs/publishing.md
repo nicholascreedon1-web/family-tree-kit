@@ -1,6 +1,6 @@
 # Publishing the site
 
-`python3 tools/build.py --publish` makes `public/`, a plain folder of files. Any web host can serve it, and the host builds nothing. Commit `public/` with the rest, because connected hosts serve exactly what is committed.
+`python3 tools/build.py --publish` makes `public/`, a plain folder of files. Any web host can serve it, and the host builds nothing. Commit `public/` with the rest, because connected hosts serve exactly what is committed. The build replaces `public/` only when the gates and the browser test have passed. After a failed build it is still the last good version, so a commit cannot put an untested site online. Never edit `public/` by hand.
 
 Before the first time, agree with the person who will get the address. **The site is not secret.** Search engines are asked to stay out, in three places, but anyone with the address can open it. A password on the whole site is possible at some hosts, usually on a paid plan.
 
@@ -37,7 +37,7 @@ Not tested here. On GitHub's free plan it needs a **public** repository, which w
 ## After the first publication
 
 1. Put the address in `family.config.json` as `site_address`, build with `--publish`, commit and push.
-2. Open the site on a phone and a computer. Look at the map, because the build tests it with stand-in pictures only.
+2. Open the site on a phone and a computer. Look at the map, because the build tests it with grey stand-in pictures only.
 3. Open one personal link: `<address>/?me=<person id>#tree`.
 
 ## When something is wrong

@@ -7,18 +7,18 @@ It holds the rules on living people, on pictures, on private fields, and on chec
 Exits 1 and says why if any rule is broken. Nothing here is a matter of taste, so do not weaken a rule to get a build
 through. Accepted exceptions go in data/gates-allow.txt, and accepted merge warnings in data/known-warnings.txt, each with a
 comment that says why. On success the counts are written to data/build-counts.json."""
-import argparse, collections, json, os, re, subprocess, sys
+import argparse, collections, json, os, re, subprocess, sys, unicodedata
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, B + "/guide/scripts")
 import config
 from make_index import index_text, load_site
-from validate_packet import THIS_YEAR, YEARS, children_of, latest_birth, split_fact, years
-MERGE_LOG, COUNTS = B + "/scratch/merge-output.txt", B + "/data/build-counts.json"
+from validate_packet import CONTACT, THIS_YEAR, YEARS, children_of, latest_birth, split_fact, years
+MERGE_LOG, COUNTS, PRIVATE_NAMES = B + "/scratch/merge-output.txt", B + "/data/build-counts.json", B + "/research/do-not-publish.txt"
 COUNTED = ("people", "sources", "artifacts", "stories")
 
 # Every field each kind of record may have in the public data. A new field has to be added here on purpose.
 ALLOWED = {
-    "people": "id name nickname sex born died father mother spouses events bio status sources living",
+    "people": "id name nickname sex born died father mother spouses events bio status sources living told",
     "sources": "id title author year url kind",
     "places": "id name lat lon region",
     "artifacts": "id file width height title date kind source people place caption reading transcription thumb",
@@ -29,8 +29,106 @@ contributed_by family_knowledge said_by words notes_for_maintainer notes_private
 adult own_view may_publish holder access_requests leads rejected generation_table line_ends searched_without_success next_steps
 email phone contact""".split())
 CLOSED_HOST = re.compile(r"\b(familysearch|ancestry[a-z]*|findmypast|myheritage|newspapers|fold3|genealogybank|geneanet|thegenealogist|newspaperarchive)\.(com|org|co|net|ca|de|it|fr|se|mx|ie|no|dk|fi|com\.au|co\.nz)\b", re.I)
-NEVER = ("living", "under-18", "maybe-living", "recent-death", "picture", "private", "unchecked")      # rules with no exceptions, whatever the allow file says
+NEVER = ("living", "under-18", "maybe-living", "recent-death", "picture", "private", "unchecked", "no-record", "do-not-publish")      # rules with no exceptions, whatever the allow file says
 NOT_PUBLIC_FILE = re.compile(r"^(fs-|check-only)", re.I)
+
+
+# What gives a living person away when it stands in the same sentence as the name. A recent year or a place on the map counts too.
+GIVEAWAY = re.compile(r"\b(born|birthday|aged?|years? old|liv(es?|ing)|resid(es?|ing|ent)|home|address|works?|working|employed|retired|marri(es|ed)|engaged|wedding|"
+                      r"schools?|college|university|student|studies|graduated|moved|pregnant|ill|illness|toddler|baby|teenage[rd]?|child|children|kids?)\b", re.I)
+LIVING_WORDS = re.compile(r"\((still )?living\)|\b((still|now|currently) (lives|living|alive|resides|works)|is (still )?(living|alive)|(he|she|they) (lives|live|works|work) (in|at|near|for)|"
+                          r"survived by (?!(his |her |their )?family\b)|survivors (include|are|were))", re.I)
+BORN = re.compile(r"\b(?:born|birthday|date of birth|b\.)[^.;]{0,40}?\b(1[89]\d\d|20\d\d)\b", re.I)
+
+
+def flat(text):
+    """Lower case letters and digits only, without accents, so that spelling marks and hyphens hide nothing."""
+    t = unicodedata.normalize("NFKD", str(text).lower())
+    return " " + " ".join(re.findall(r"\w+", "".join(c for c in t if not unicodedata.combining(c)).replace("'", "").replace("\u2019", ""))) + " "
+
+
+def strings(o):
+    if isinstance(o, str):
+        yield o
+    elif isinstance(o, (dict, list)):
+        for v in o.values() if isinstance(o, dict) else o:
+            yield from strings(v)
+
+
+def texts(F):
+    """(kind, id, ids of people it is about, text) for everything people can read on the site, apart from names in the tree itself."""
+    for p in F["people"]:
+        said = [p["bio"], p["born"]["place"], p["died"]["place"], *(s.get(k) or "" for s in p["spouses"] for k in ("place", "name")),
+                *(e.get(k) or "" for e in p.get("events") or [] for k in ("what", "place"))]
+        yield from (("person", p["id"], [p["id"]], t) for t in said if t)
+    for kind, group, skip in (("source", "sources", ("id", "kind", "url")), ("place", "places", ("id",)), ("picture", "artifacts", ("id", "kind", "file", "thumb", "people", "place")),
+                              ("story", "stories", ("id", "people", "artifact", "place", "sources"))):
+        for r in F[group]:
+            body = {k: v for k, v in r.items() if k not in skip}
+            if isinstance(body.get("source"), dict):
+                body["source"] = {k: v for k, v in body["source"].items() if k not in ("id", "url")}
+            yield from ((kind, r["id"], r.get("people") or [], t) for t in strings(body))
+    yield from (("summary", "summary", [], t) for k, v in F["summary"].items() for t in strings([{**n, "url": ""} for n in v] if k == "notes" else v))
+
+
+def scan(F, private, fail, notes):
+    """Free text: names of living people, details that give someone away, and the names nobody may publish."""
+    dead, living = ([p for p in F["people"] if p["living"] == x] for x in (False, True))
+
+    def forms(p):
+        w = flat(p["name"]).split()
+        called = [p.get("nickname")] + ([F["config"].get("centre_called")] if p["id"] == F["root"] else [])
+        last = flat(p["name"].split()[-1]).split()               # a double surname is kept whole
+        return {" ".join(w)} | ({" ".join([w[0], *last])} | {" ".join(flat(c).split() + last) for c in called if c} if len(w) > 1 else set())
+    gone, shared = {f for p in dead for f in forms(p)}, {flat(p["name"].split()[0]).strip() for p in dead}
+    unsure = collections.defaultdict(list)
+    longer = sorted((flat(p["name"]) for p in dead), key=len, reverse=True)
+    towns = {flat(x["name"].split(",")[0]).strip() for x in F["places"]} - {""}
+    # the first name by itself, and not with somebody else's surname after it
+    alone = lambda f, s: re.search(rf"(?<!\w){re.escape(f)}(?!\w)(?!\s+(?:[A-Z]\.\s*)*[A-Z]\w)", s)
+    recent = lambda t: any(int(y) >= THIS_YEAR - YEARS for y in re.findall(r"\b(1[89]\d\d|20\d\d)\b", t))
+    for kind, rid, about, text in texts(F):
+        key = f"{kind} {rid}"
+        low = flat(text)
+        for d in longer:
+            low = low.replace(d, " | ")
+        for p in living:
+            i, named = p["id"], [f for f in forms(p) if len(f.split()) > 1 and f not in gone]
+            hit = [f for f in named if f" {f} " in low]
+            if hit and kind != "summary":
+                fail("living", i, f"{key} names {p['name']}, who is living. Living people are named in the tree and nowhere else. Take the name out.")
+                continue
+            firsts = {x for x in (p["name"].split()[0], p.get("nickname"), F["config"].get("centre_called") if i == F["root"] else "") if x and len(x) > 1}
+            for s in re.split(r"(?<=[.!?;])(?<!\b[A-Z]\.)\s+|\n", text):
+                here = flat(s)
+                for d in longer:
+                    here = here.replace(d, " | ")
+                tell = GIVEAWAY.search(s) or recent(s) or any(f" {t} " in here for t in towns)
+                if tell and any(f" {f} " in here for f in named):
+                    fail("living", i, f"{key} gives a date, a place or another detail in the same sentence as {p['name']}, who is living. Take the detail or the name out: {s.strip()[:120]}")
+                elif tell and any(alone(f, s) and f" {flat(f).strip()} " in here for f in firsts):
+                    if any(flat(f).strip() in shared for f in firsts):    # somebody who has died has that first name too, so a person has to read it
+                        unsure[p["name"]].append(key)
+                        continue
+                    fail("first-name", f"{rid} {i}", f"{key} has the first name of {p['name']}, who is living, beside a date, a place or another detail. Reword it, or if it is "
+                         f"about somebody else, say so in data/gates-allow.txt: {s.strip()[:120]}")
+        m = LIVING_WORDS.search(text)
+        if m:
+            fail("living-words", rid, f"{key} speaks of someone as living ('{m.group(0)}'). Take it out, or write 'survived by family'")
+        for m in BORN.finditer(text):
+            y = int(m.group(1))
+            known = any(p["born"]["date"] and str(y) in p["born"]["date"] and (p["id"] in about or f" {flat(p['name'].split()[0]).strip()} " in flat(text)) for p in dead)
+            if y >= THIS_YEAR - YEARS and not known:
+                fail("recent-birth", f"{rid} {y}", f"{key} gives a birth in {y}, and nobody named there is on the tree as born that year and dead since. If it is someone living, take it out")
+        if CONTACT.search(text):
+            fail("contact", rid, f"{key} holds an email address or a phone number")
+    for n, where in unsure.items():
+        notes.append(f"the first name of {n}, who is living, stands beside a date, a place or a detail in {len(where)} texts. Someone who has died shares that name. "
+                     f"Read them: {', '.join(sorted(set(where))[:12])}")
+    everything = " | ".join(flat(t) for t in strings(F))
+    for n in private:
+        if flat(n).strip() and flat(n) in everything:
+            fail("do-not-publish", n, f"'{n}' is in research/do-not-publish.txt and is in the public data. Take it out of data/.")
 
 
 def lines(path):
@@ -58,7 +156,7 @@ def read_merge_log(path):
     return found
 
 
-def gate(F, warnings, known, allowed, before, removal, raw_people, checks):
+def gate(F, warnings, known, allowed, before, removal, raw_people, checks, private=()):
     """Returns (problems, exceptions used, notes)."""
     bad, used, notes = [], [], []
 
@@ -96,17 +194,11 @@ def gate(F, warnings, known, allowed, before, removal, raw_people, checks):
     for i, p in P.items():
         if p["living"] and i not in adult:
             fail("under-18", i, f"{i} is living, and the data does not say \"adult\": true. Say it if it is so. If not, leave them out entirely.")
-    names = {p["name"].lower(): i for i, p in P.items() if p["living"] and len(p["name"].split()) > 1}
-    names = {n: i for n, i in names.items() if n not in {p["name"].lower() for p in F["people"] if not p["living"]}}
-    for kind, recs, fields in (("story", F["stories"], ("title", "text", "hook")), ("picture", F["artifacts"], ("title", "caption", "transcription")), ("person", F["people"], ("bio",))):
+    for kind, recs in (("story", F["stories"]), ("picture", F["artifacts"])):
         for r in recs:
             for i in r.get("people") or []:
                 if P.get(i, {}).get("living"):
-                    fail("living", f"{r['id']} {i}", f"{kind} {r['id']} lists {i}, who is living. Living people are shown by name in the tree and nowhere else.")
-            text = " ".join(str(r.get(k) or "") for k in fields) + " ".join(str(x) for x in r.get("reading") or [])
-            for n, i in names.items():
-                if n in text.lower():
-                    fail("living", f"{r['id']} {i}", f"{kind} {r['id']} names {P[i]['name']}, who is living. Take the name out.")
+                    fail("living", i, f"{kind} {r['id']} lists {i}, who is living. Living people are shown by name in the tree and nowhere else.")
 
     # 2. Pictures ------------------------------------------------------------------------------------------------
     for a in F["artifacts"]:
@@ -120,6 +212,8 @@ def gate(F, warnings, known, allowed, before, removal, raw_people, checks):
         m = CLOSED_HOST.search(where)
         if m:
             fail("picture", a["id"], f"{a['id']}: the picture comes from {m.group(0)}, which does not allow republishing")
+
+    scan(F, private, fail, notes)
 
     # 3. Fields that must not be public ----------------------------------------------------------------------------
     for kind, names in ALLOWED.items():
@@ -171,6 +265,8 @@ def gate(F, warnings, known, allowed, before, removal, raw_people, checks):
             ref(p["id"], side, p[side], P)
         for s in p["spouses"]:
             ref(p["id"], "spouse", s.get("id"), P)
+            if not s.get("id"):
+                fail("reference", f"{p['id']} spouse", f"{p['id']}: a spouse has no id. Give them a record of their own, or leave them out.")
         for s in p["sources"]:
             ref(p["id"], "source", sid(s), S)
     for a in F["artifacts"]:
@@ -231,13 +327,28 @@ def gate(F, warnings, known, allowed, before, removal, raw_people, checks):
             fail("recent-death", i, f"{i} may have been born as late as {latest}. To be shown as someone who has died, they need a source for the death and a row "
                  "with the link 'death' in data/checks.json. Otherwise mark them as living, by name only.")
 
+    solid = lambda ids: any(S.get(sid(s), {}).get("kind") not in (None, "family", "tree") for s in ids)
+    for i, p in P.items():
+        if not p["living"] and not solid(p["sources"]):
+            fail("no-record", i, f"{i} has no source that is a record. What the family remembers and other people's trees are leads: keep them in research/ until a record is found.")
+
     # 7. Nobody's parent goes on the tree unchecked. data/checks.json holds one row for each parent link between two people who have died.
     for p in F["people"]:
         for side in ("father", "mother"):
             q = P.get(p[side])
-            if not q or q["living"] or p["living"]:              # a link to someone living rests on the family's own word
+            if not q:
                 continue
             c, key = row.get((p["id"], side, q["id"])), f"{p['id']} {side}"
+            if c and c.get("grade_after") == "PROVEN" and not solid(c.get("sources") or []):
+                fail("unchecked", key, f"{p['id']}: the link to the {side} is PROVEN, but its check row cites no source in the data that is a record")
+            if q["living"] or p["living"]:                        # may rest on the family's word, and is then shown as such
+                sure = bool(c) and c.get("grade_after") == "PROVEN" and c.get("verdict") in ("confirmed", "corrected")
+                if (side in (p.get("told") or [])) == sure:
+                    fail("unchecked", key, f"{p['id']}: the link to the {side} is not marked the way data/checks.json says")
+                if c and c.get("verdict") == "wrong":
+                    fail("unchecked", key, f"{p['id']}: the check of the {side} came back wrong. Take the link out.")
+                if not c or not sure:
+                    continue
             if not c:
                 fail("unchecked", key, f"{p['id']}: the {side}, {q['id']}, has no row in data/checks.json. Have the link checked as guide/references/checker.md says.")
             elif c.get("verdict") not in ("confirmed", "corrected", "not confirmed", "not checked") or c.get("grade_after") not in ("PROVEN", "LIKELY"):
@@ -246,6 +357,11 @@ def gate(F, warnings, known, allowed, before, removal, raw_people, checks):
                 fail("unchecked", key, f"{p['id']}: the link to the {side} is PROVEN, but its check row does not show that a record was opened and read")
             elif c["grade_after"] == "LIKELY" and q["status"] == p["status"] == "confirmed":
                 fail("unchecked", key, f"{p['id']}: the link to the {side} is only LIKELY, so {q['id']} should have the status open (or compiled)")
+    for i, p in P.items():                                        # asked for by the process, and only reminded of here
+        for m in p["spouses"]:
+            q = P.get(m.get("id"))
+            if q and not p["living"] and not q["living"] and (m.get("date") or m.get("place")) and not ((i, "spouse", m["id"]) in row or (m["id"], "spouse", i) in row):
+                notes.append(f"the marriage of {i} and {m['id']} has a date or place and no row with the link 'spouse' in data/checks.json")
     return bad, notes, now
 
 
@@ -283,13 +399,15 @@ def main():
     cfg, before = config.load(), committed_counts()
     if before.get("demo") and not cfg.get("demo"):           # the demo family has been cleared, so its numbers mean nothing here
         before = {}
-    checks = []
+    if not os.path.isfile(PRIVATE_NAMES):
+        sys.exit("GATES: research/do-not-publish.txt is missing. It lists names that must never be published, and may hold only comments. Put it back.")
+    private, checks = lines(PRIVATE_NAMES), []
     for n in sorted(os.listdir(B + "/data")):
         if re.fullmatch(r"checks(-.*)?\.json", n):
             with open(f"{B}/data/{n}", encoding="utf-8") as f:
                 checks += json.load(f)
     bad, notes, now = gate(load_site(B + "/site/data.js"), read_merge_log(MERGE_LOG), lines(B + "/data/known-warnings.txt"),
-                           lines(B + "/data/gates-allow.txt"), before, a.removal.strip(), list(raw_people()), checks)
+                           lines(B + "/data/gates-allow.txt"), before, a.removal.strip(), list(raw_people()), checks, private)
     for n in notes:
         print("note: " + n)
     if bad:
