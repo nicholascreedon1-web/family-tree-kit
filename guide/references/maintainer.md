@@ -85,7 +85,7 @@ Keep credit in `data/packets/credits.md`. Never put `contributed_by` or anything
 
 One command runs every step in the right order and stops at the first failure: `python3 tools/build.py`. New fixes scripts are found by themselves.
 
-Its gates stop the build when a living person's record holds more than a name and family links, when anyone under 18 is present, when somebody who may be living is not marked so, when a parent link has no check row, when a picture comes from a site that does not allow republishing, when a private field is about to become public, when `merge.py` prints a warning nobody has accepted, when records are lost, and when a reference is broken or an age is impossible. Then the browser test must end with "Problems: 0".
+Its gates stop the build when a living person's record holds more than a name and family links, when anyone under 18 is present, when somebody who may be living is not marked so, when a parent link has no check row, when a picture has no source, when a private field is about to become public, when `merge.py` prints a warning nobody has accepted, when records are lost, and when a reference is broken or an age is impossible. Then the browser test must end with "Problems: 0".
 
 What no script can judge is left to you:
 

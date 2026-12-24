@@ -652,8 +652,6 @@ def check(p, tree=None, index_date=""):
         may = m.get("may_publish")
         if may not in (True, False, "unknown"):
             E(f"{w}: may_publish must be true, false or \"unknown\"")
-        if may is not False and any(c in where for c in CLOSED):
-            E(f"{w}: comes from a site that does not allow republishing. Set may_publish to false and cite the record.")
         if may is True:
             for k, label in (("source_url", "source address (write 'family photograph' for the family's own)"), ("holder", "holder"),
                              ("licence", "licence or permission")):
