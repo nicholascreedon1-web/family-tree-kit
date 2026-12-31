@@ -175,6 +175,14 @@ def main():
                 warn(f"{pid}: {side} {v} not found, dropped")
                 v = None
             p[side] = v
+        others = []
+        for o in p.get("other_parents") or []:                   # beyond the two on the chart, such as a birth mother beside adoptive parents
+            if isinstance(o, dict) and o.get("id") in P and o["id"] not in (pid, p["father"], p["mother"]):
+                others.append(dict(o))
+            else:
+                warn(f"{pid}: other parent {o.get('id') if isinstance(o, dict) else o} not found or already a parent, dropped")
+        if "other_parents" in p:
+            p["other_parents"] = others
         good = []
         for s in p.get("spouses") or []:
             s = {"id": s} if isinstance(s, str) else dict(s)
@@ -193,7 +201,7 @@ def main():
             else:
                 warn(f"{pid}: source {sid} not found, dropped")
         p["sources"] = keep
-        if p.get("status") not in ("confirmed", "compiled", "open"):
+        if p.get("status") not in ("confirmed", "compiled", "open", "told"):
             warn(f"{pid}: status {p.get('status')!r} treated as open")
             p["status"] = "open"
         p.pop("adult", None)  # tools/gates.py reads it from the files in data/. It is never published
@@ -201,13 +209,14 @@ def main():
         if p["living"]:  # living people are published by name only
             p["born"], p["died"], p["bio"] = fact(None), fact(None), ""
             p.pop("events", None)
+            for o in p.get("other_names") or []:
+                o.pop("seen", None)
+        for o in p.get("other_parents") or []:
+            if p["living"] or P[o["id"]].get("living"):
+                o.pop("note", None)
         for x in p["spouses"]:  # and no date or place for a marriage of someone living
             if p["living"] or (x.get("id") in P and P[x["id"]].get("living")):
                 x["date"] = x["place"] = ""
-        if p["father"] and P[p["father"]].get("sex") == "F":
-            warn(f"{pid}: father {p['father']} is recorded as female")
-        if p["mother"] and P[p["mother"]].get("sex") == "M":
-            warn(f"{pid}: mother {p['mother']} is recorded as male")
 
     # A parent link that touches someone living and has no checked record behind it is marked, so that the site can say so
     proven = {(c.get("about"), c.get("link"), c.get("to")) for path in files("checks.json", "checks-*.json") for c in as_list(load(path), "checks")
@@ -215,6 +224,7 @@ def main():
     for p in people:
         p.pop("told", None)
         told = [s for s in ("father", "mother") if p[s] and (p["living"] or P[p[s]].get("living")) and (p["id"], s, p[s]) not in proven]
+        told += [o["id"] for o in p.get("other_parents") or [] if (p["living"] or P[o["id"]].get("living")) and (p["id"], "parent", o["id"]) not in proven]
         if told:
             p["told"] = told
 
@@ -230,6 +240,12 @@ def main():
                 P[i][side] = None
             elif v and v not in state:
                 visit(v, trail + [v])
+        for o in list(P[i].get("other_parents") or []):
+            if state.get(o["id"]) == 1:
+                warn(f"loop: {i} -> other parent {o['id']}, link dropped")
+                P[i]["other_parents"].remove(o)
+            elif o["id"] not in state:
+                visit(o["id"], trail + [o["id"]])
         state[i] = 2
     for i in P:
         if i not in state:

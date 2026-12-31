@@ -29,7 +29,8 @@ Someone has asked you to help them contribute to this family tree. These files a
 1. [GUIDE.md]({{RAW}}/GUIDE.md): the whole process and the rules. Start here and follow it.
 2. The files it points to, as you need them:
    - [references/research-playbook.md]({{RAW}}/references/research-playbook.md): how to research, push past dead ends and grade evidence
-   - [references/source-recipes.md]({{RAW}}/references/source-recipes.md): search addresses and tricks for the main record sites
+   - [references/source-recipes.md]({{RAW}}/references/source-recipes.md): the kinds of record, how to find who holds them anywhere, and search tricks
+   - [references/sources-by-place.md]({{RAW}}/references/sources-by-place.md): entry points for some places and communities. Open it only for the ones this family belongs to
    - [references/access-and-humans.md]({{RAW}}/references/access-and-humans.md): what to do when a source needs an account, a sign-in or a person
    - [references/checker.md]({{RAW}}/references/checker.md): the independent check every claim must pass
    - [references/packet-format.md]({{RAW}}/references/packet-format.md): the one file that carries the findings, with a checklist

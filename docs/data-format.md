@@ -21,13 +21,13 @@ Each file holds a list of records. `people.json` can be joined by `people-<anyth
 
 A field that is not listed here stops the build, because almost everything in these files becomes public. Notes, grades, quotations and contact details belong in `research/`.
 
-Ids are lower case with hyphens, and unique. A person is `surname-given-birthyear`, with `u` when the year is unknown. A woman goes under her birth surname when it is known. When it is not, use her married name and say so in the bio. A year that is only "about" goes in without "abt". A living person's id has no year. Once an id is used it never changes, even if the year turns out wrong.
+Ids are lower case Latin letters with hyphens, and unique. A person is usually `familyname-given-birthyear`, with `u` when the year is unknown. The family name in it is the `family_name` they were born with, if they had one and it is known. Otherwise use whatever names tell the person apart. Never make up a surname to fill the pattern. A year that is only "about" goes in without "abt". A living person's id has no year. Once an id is used it never changes, even if the year turns out wrong.
 
 ## 2. Dates and places
 
-Dates: `1850-03-02`, `1850-03` or `1850`, with `abt`, `bef`, `aft` or `bapt` in front if needed, or `abt 1841 to 1846`. Empty when unknown. Never guess.
+Dates: `1850-03-02`, `1850-03` or `1850`, with `abt`, `bef`, `aft` or `bapt` in front if needed, or `abt 1841 to 1846`. Empty when unknown. Never guess. If the family or a record gives an event instead ("the year of the flood"), write the range it allows and quote the words in the bio. For a record in another calendar, store the date in the common calendar and quote the original in the check row or the bio.
 
-Places: write the same place the same way everywhere, from small to large: `Bergen, Norway`. It gets a pin when that text is the name of a record in `places.json`, or begins or contains it. The build lists places with no pin.
+Places: write the same place the same way everywhere, from small to large: `Bergen, Norway`. Where the name or the country has changed, give the one of the time and then today's: `Breslau, Germany (now Wrocław, Poland)`. It gets a pin when that text is the name of a record in `places.json`, or begins or contains it. The build lists places with no pin.
 
 ## 3. People
 
@@ -40,15 +40,22 @@ Places: write the same place the same way everywhere, from small to large: `Berg
  "events": [{"what": "sailed to Halifax", "date": "1912-04", "place": "Halifax, Nova Scotia, Canada"}]}
 ```
 
-- `father` and `mother` are ids, or `null` when not known. The parents need their own records.
+- `name` is the name as the family says it, in any script.
+- `family_name` is optional: the family name as the family states it, never guessed from the word order. It names the line on the chart, and the living-name check uses it, so give it above all for living people whose name has three or more words. Leave it out for someone who had none.
+- `other_names` is optional: `[{"name": "Kornelius Federkiel", "kind": "spelling on arrival", "seen": "passenger list, 1912"}]`. `kind` is free text, such as "birth name", "married name", "in Chinese characters", "Hebrew name" or "nickname". They are shown in the panel and found by the search. For someone living, leave out `seen` and any numbers.
+- `sex` is optional: `M`, `F` or empty.
+- `father` and `mother` are ids, or `null` when not known. They are two slots, and either may hold any parent, so two mothers or two fathers work. The parents need their own records.
+- `parent_kinds` is optional: `{"father": "birth", "mother": "adoptive"}`. The values are `birth`, `adoptive`, `step`, `foster`, `legal`, `on paper` and `unknown`. Left out means birth. Anything else is shown in the panel.
+- `other_parents` is optional, for parents beyond the two on the chart, such as a birth mother beside two adoptive parents: `[{"id": "inkpen-dorothea-1863", "kind": "birth", "note": "Named on the first birth record"}]`. The rules are the same as for any parent link. Leave out `note` when the child or the parent is living.
 - `spouses`: write it on one of the two or on both, when a record says they were married. `date` and `place` may be empty. The site shows the parents of a child side by side in any case. A marriage with a date or a place needs a `spouse` row in the checks, and the build reminds you of one that has none.
-- `sources` needs at least one that is a record. Someone known only from memory, or from an online tree, is not on the tree yet.
-- `status`: `confirmed` (PROVEN), `open` (LIKELY, shown as uncertain, with the gap stated in the bio) or `compiled` (from a printed genealogy or town history nobody has checked against records, a normal way to reach the old generations). When a parent link is only LIKELY, the parent and everyone above are `open`, or `compiled` when they come from a book.
+- `sources` needs at least one that is a record. Someone known only from memory, a DNA match or an online tree is not on the tree yet, with the one exception under `told`.
+- `status`: `confirmed` (PROVEN), `open` (LIKELY, shown as uncertain, with the gap stated in the bio), `compiled` (from a printed genealogy or a lineage book that nobody has checked against records, a normal way to reach the old generations) or `told`. When a parent link is only LIKELY, the parent and everyone above are `open`, or `compiled` when they come from a book.
+- `told` is for when the person asks to have someone on the tree who is known only from the family's memory. The person has died, and the source is of kind `family`, saying who told it by relationship and not by name. The site shows them as "Told by the family", never as proven.
 - `events` is optional: where they lived, worked, served or sailed. It feeds the map and the life events in the timeline.
 - `bio` is one to three plain sentences, about 30 words: work, offices held, moves, anything human. Nearly everyone who has died should have one. `docs/the-target.md` shows the style.
 - `nickname` is optional: what the family called them.
 
-**Someone living** has a name, family links and nothing else:
+**Someone living** has names, family links and nothing else:
 
 ```json
 {"id": "quillfeather-otis", "name": "Otis Quillfeather", "sex": "M", "born": {"date": "", "place": ""}, "died": {"date": "", "place": ""},
@@ -56,7 +63,7 @@ Places: write the same place the same way everywhere, from small to large: `Berg
  "bio": "", "status": "confirmed", "sources": [], "living": true, "adult": true}
 ```
 
-`adult` has to be `true`. It is never published. Leave out anyone under 18.
+`adult` has to be `true`. It is never published. Leave out anyone living who is under 18.
 
 The link from someone living to a parent may rest on the family's word. The build works out which links have no proven row in `checks.json` and marks them, so there is nothing to write here. The rule, and how the site shows it, is under "Links through living people" in `guide/references/research-playbook.md`.
 
@@ -67,7 +74,15 @@ The link from someone living to a parent may rest on the family's word. The buil
  "author": "Port of Halifax", "year": 1912, "url": "https://example.org/the-record", "kind": "record"}
 ```
 
-`kind` is `record`, `census`, `newspaper`, `book`, `web`, `tree` (an online tree) or `family` (what the family tells). A certificate, funeral card or gravestone photograph that the family owns is a `record`. The title must be exact enough for someone else to find the record. `url` is the record's own page, or empty for something offline. Titles are public, so no living names in them.
+| `kind` | For |
+|---|---|
+| `record`, `census`, `newspaper`, `book`, `web` | What they say. A certificate, funeral card or gravestone photograph that the family owns is a `record`, and any household list can be a `census` |
+| `testimony` | A record made later from memory: a named witness's statement, a victims' list, a memorial book, a funeral programme. It counts as a record of a death and of the people it names |
+| `lineage` | A clan or lineage book, a priest's or community's register of a line, or an oral genealogy written down by its keeper. It gives the status `compiled`, once the join to the family is proved. Cite the page or entry and who holds it |
+| `family` | What the family tells, including a booklet or a tree written from a relative's memory, even in print |
+| `tree`, `dna` | An online tree, and a DNA match. Leads only, and neither counts as a record. Name no match in a title |
+
+ The title must be exact enough for someone else to find the record. `url` is the record's own page, or empty for something offline. Titles are public, so no living names in them.
 
 ## 5. Checks
 
@@ -79,11 +94,13 @@ One row for each parent link between two people who have died, and one for the d
  "verdict": "confirmed", "grade_after": "PROVEN", "checked_by": "independent-agent", "date": "2027-01-15"}
 ```
 
-- `link` is `father`, `mother`, `death` or `spouse`. For a death, `to` is empty. A `spouse` row is for a marriage that is given a date or a place, or that a line hangs from. The build reminds you of a missing one and does not stop.
+- `link` is `father`, `mother`, `parent` (for an entry in `other_parents`, with that person's id in `to`), `death` or `spouse`. For a death, `to` is empty.
+- `read` holds the words in their own language. When that is not English, add a translation. A `spouse` row is for a marriage that is given a date or a place, or that a line hangs from. The build reminds you of a missing one and does not stop.
+- A link to someone with the status `told` needs no row and can never be PROVEN.
 - A link between someone living and a parent needs no row to go on the tree. With a PROVEN row it is shown as certain, and without one as resting on the family's word. In `read`, write only the name and the relationship of the living person.
 - `seen_as` is `image`, `index`, `snippet` or `notes-only`. `verdict` is `confirmed`, `corrected`, `not confirmed`, `wrong` or `not checked`. `guide/references/checker.md` explains them.
 - `grade_after` is `PROVEN` or `LIKELY`. PROVEN needs `confirmed` or `corrected`, an opened record and the words read in it. A link that came back `wrong`, or as a LEAD, is taken out of the tree and noted under "Rejected" in `research/`.
-- For a link that comes from a printed genealogy, the checker opens the page of the book. The row is `not confirmed` and `LIKELY`, `read` holds the words of the book, and the people above the join have the status `compiled`.
+- For a link that comes from a printed genealogy or a lineage book, the checker opens the page. The row is `not confirmed` and `LIKELY`, `read` holds the words of the book, and the people above the join have the status `compiled`.
 - `owner_override` is optional and private. On a parent link graded `LIKELY` it lets both people be `confirmed`, while the verdict and the grade stay as the checker wrote them: `"owner_override": {"status": "confirmed", "by": "owner", "date": "2026-12-30", "basis": "why the owner is sure"}`. `date` and `basis` are needed. Only the owner of the tree can decide it, so never add one on your own, and the bio must say what the link rests on.
 - `checked_by` is `independent-agent` (a separate agent or a new chat that saw only the claims) or `fresh-pass` (the same agent in a second pass). Be honest about which.
 
@@ -95,7 +112,7 @@ Write only what a check really found. A made-up row is worse than a missing one.
 {"id": "bergen", "name": "Bergen, Norway", "lat": 60.3913, "lon": 5.3221, "region": "Norway"}
 ```
 
-`lat` is north and `lon` is east, so the Americas have a negative `lon`. Two to four decimals are enough. Take them from a source and not from memory, for example the place's page on Wikipedia or a search at https://www.openstreetmap.org, and look at the pin afterwards. `region` is the heading under which the map can show it alone, usually the country, or the state if the family stayed in one country. If a place cannot be located, leave it out.
+`lat` is north and `lon` is east, so the Americas have a negative `lon`. Two to four decimals are enough. Take them from a source and not from memory, for example the place's page on Wikipedia or a search at https://www.openstreetmap.org, and look at the pin afterwards. `region` is the heading under which the map can show it alone, usually the country, or the region if the family stayed in one country. If a place cannot be located, leave it out.
 
 ## 7. Artifacts
 
@@ -124,10 +141,10 @@ The entry it writes, which you can also edit by hand:
 
 - The file is in `site/img/`: jpg, png, webp, gif, bmp or tiff. Its size and the small copy are made by the build.
 - `kind` is `record`, `newspaper`, `book page`, `photograph`, `portrait`, `postcard` or `map`.
-- `caption` is one sentence. `reading` is the close reading: two to four labelled notes on what to look at and why it matters. `transcription` holds the words of the part shown.
+- `caption` is one sentence. `reading` is the close reading: two to four labelled notes on what to look at and why it matters. `transcription` holds the words of the part shown, with a translation if the family does not read that language.
 - `source` has the `id` of a source, or its own `title`, `url` and `author`. For the family's own photograph, write "Family photograph" as the title. If there is no note of where a picture came from, the build warns and goes on.
 - The owner of the tree decides which pictures go on it.
-- Two points are about people. Crop out or cover living people who are named on the page or shown, and use no photographs of children. No tool can see this for you, so look at each picture.
+- Two points are about people. Crop out or cover living people who are named on the page or shown, and use no photographs of children who may be living. No tool can see this for you, so look at each picture.
 
 ## 8. Stories and highlights
 
@@ -146,7 +163,7 @@ The hook is at most 70 characters. The tag is one of Mysteries, Journeys, War an
 
 ## 9. Summary
 
-One object: `title`, `intro`, `sections` (each with a `heading` and a list of `paragraphs`) and `notes` (each with `n`, `text` and `url`). A paragraph points to a note with its number in square brackets, like `[3]`. Begin with a section called "How to read this", which says what confirmed, compiled and open mean. Then go line by line in plain prose, and end with what is still open.
+One object: `title`, `intro`, `sections` (each with a `heading` and a list of `paragraphs`) and `notes` (each with `n`, `text` and `url`). A paragraph points to a note with its number in square brackets, like `[3]`. Begin with a section called "How to read this", which says what confirmed, compiled and open mean. Then go line by line in plain prose, and end with what is still open. It can be in any language, and so can every bio, story and caption. The app's own labels are in English.
 
 ## 10. Settings
 
@@ -174,7 +191,7 @@ One object: `title`, `intro`, `sections` (each with a `heading` and a list of `p
 |---|---|---|
 | living | A living person's record holds more than a name and links, or their name stands in a bio, story, highlight, picture text, source or place. In the summary a name alone is allowed, and a name with a date, a place or another detail in the same sentence is not | Take the name or the details out |
 | do-not-publish | A name from `research/do-not-publish.txt` is somewhere in the public data | Take it out |
-| no-record | Someone who has died has no source that is a record | Keep them in `research/` until there is one |
+| no-record | Someone who has died has no source that is a record | Keep them in `research/` until there is one. If the person asks for them to be on the tree, see `told` in section 3 |
 | under-18 | Nobody has said that a living person is an adult | Add `"adult": true` if it is so. If not, leave them out |
 | maybe-living | No death on record, and nothing shows a birth more than 110 years ago | Find the death, use a date that shows their age, such as `bef 1900`, or mark them as living |
 | recent-death | Born in the last 110 years and shown as dead without a source and a check | Find and check a record of the death, or mark them as living |
@@ -191,7 +208,7 @@ One object: `title`, `intro`, `sections` (each with a `heading` and a list of `p
 
 A true fact that looks impossible, such as a father of 78, goes in `data/gates-allow.txt` with the record that proves it. So does a text that one of the last word rules stopped by mistake, with a line that says who it is really about. The line is the key that the failed gate printed, then ` # ` and the reason: `age berg-anna-1850 father # The baptism of 1850 gives his age as 78`. The first eight rules in the table, down to `unchecked`, have no exceptions, and a line for them in that file does nothing.
 
-**What the text rules can and cannot catch.** They read every text on the site for the names of people marked as living, also with other accents, capitals or hyphens, and for the names on the private list. They do not understand what they read. They cannot know about a living person who is neither on the tree nor on the list, a nickname nobody wrote down, a misspelled name, "his youngest daughter in Ohio", or a detail in the next sentence. They cannot read the words inside a picture. When a first name is shared with someone who has died, they only print a note. So put every name that must stay off on the private list, and read every new sentence and picture yourself before you publish.
+**What the text rules can and cannot catch.** They read every text on the site for the names of people marked as living, also with other accents, capitals or hyphens, and for the names on the private list. **The rules about wording, such as living-words and recent-birth, read English only.** If the tree has another language or script, the build says so, but it can miss a language or a short text. A person then has to read every text for living people before the tree is shared, and so do you. The names themselves are looked for in any script and in either order, but not with changed endings, such as Kowalskiej for Kowalska. The rules do not understand what they read. They cannot know about a living person who is neither on the tree nor on the list, a nickname nobody wrote down, a misspelled name, "his youngest daughter in Ohio", or a detail in the next sentence. They cannot read the words inside a picture. When a first name is shared with someone who has died, they only print a note. So put every name that must stay off on the private list, and read every new sentence and picture yourself before you publish.
 
 ## 12. Corrections as scripts
 

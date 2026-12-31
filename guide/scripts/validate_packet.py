@@ -18,7 +18,9 @@ VERDICTS = ("confirmed", "corrected", "not confirmed", "wrong", "not checked")
 PASSED = ("confirmed", "corrected")
 SEEN = ("image", "index", "snippet", "notes-only")
 LINKS = ("father", "mother", "spouse", "change", "death", "fact")
-KINDS = ("record", "census", "newspaper", "book", "web", "tree", "family")
+KINDS = ("record", "census", "newspaper", "book", "testimony", "lineage", "web", "tree", "family", "dna")
+NO_RECORD = ("family", "tree", "dna")            # these never prove anything by themselves
+COMPILED = ("book", "lineage")                   # a printed genealogy, a clan or lineage book
 ACCESS = ("open", "free-account", "paid", "offline")
 FIELDS = ("name", "born.date", "born.place", "died.date", "died.place", "father", "mother", "spouse", "bio", "status")
 REQUESTS = ("open", "granted", "later", "declined", "waiting")
@@ -77,41 +79,66 @@ def date_ok(date):
     return not m.group(5) or int(m.group(5)) >= int(m.group(2))
 
 
-def latest_birth(pid, P, kids, depth=6, seen=()):
-    """The latest year this person can have been born, judged from their own dates and their relatives'. None if unknown."""
-    p = P.get(pid)
-    if not p or depth == 0 or pid in seen:
-        return None
-    own = years(p["born"])[1]
-    if own:
-        return own
-    seen, out = seen + (pid,), []
-    if years(p["died"])[1]:
-        out.append(years(p["died"])[1])
-    out += [y - 12 for y in p.get("married", []) if y]
-    for k in kids.get(pid, ()):
-        y = latest_birth(k, P, kids, depth - 1, seen)
-        if y:
-            out.append(y - 12)
-    for side, span in (("mother", 55), ("father", 80)):
-        par = p.get(side)
-        y = latest_birth(par, P, kids, depth - 1, seen) if par else None
-        if y:
-            out.append(y + span)
-    return min(out) if out else None
+def birth_parents(p):
+    """(link, id) for each parent by birth. The age of an adoptive or step-parent says nothing about the child's."""
+    kinds = p.get("parent_kinds") or {}
+    rows = [(s, p.get(s), kinds.get(s) or "birth") for s in ("father", "mother")]
+    rows += [("parent", o.get("id"), o.get("kind") or "birth") for o in p.get("other_parents") or []]
+    return [(side, i) for side, i, kind in rows if i and kind == "birth"]
+
+
+def latest_birth(pid, P, kids):
+    """The latest year this person can have been born, judged from their own dates and their relatives', through any number of
+    generations. None if unknown."""
+    away, todo, found = {pid: 0}, collections.deque([pid]), []
+    for _ in range(50 * len(P) + 50):                            # enough for any real family, and a stop if parent links run in a circle
+        if not todo:
+            break
+        i = todo.popleft()
+        p, far = P.get(i), away[i]
+        if not p:
+            continue
+        own = years(p["born"])[1]
+        if own:
+            found.append(own + far)
+            continue
+        found += [y + far for y in (years(p["died"])[1], *(m - 12 for m in p.get("married", []) if m)) if y]
+        near = [(k, -12) for k in kids.get(i, ())]
+        for side, q in birth_parents(p):                         # a mother is under 55, anybody else under 80
+            near.append((q, 55 if side == "mother" and P.get(q, {}).get("sex", "F") == "F" else 80))
+        for q, step in near:
+            if q not in away or far + step < away[q]:
+                away[q] = far + step
+                todo.append(q)
+    return min(found) if found else None
 
 
 def children_of(P):
     kids = collections.defaultdict(list)
     for i, p in P.items():
-        for side in ("father", "mother"):
-            if p.get(side):
-                kids[p[side]].append(i)
+        for _, q in birth_parents(p):
+            kids[q].append(i)
     return kids
 
 
+# Letters that do not come apart into a plain letter and an accent
+LETTERS = str.maketrans({"\u0142": "l", "\u0141": "L", "\u00df": "ss", "\u1e9e": "SS", "\u00f8": "o", "\u00d8": "O", "\u0111": "d", "\u0110": "D", "\u00f0": "d", "\u00d0": "D",
+                         "\u00fe": "th", "\u00de": "Th", "\u00e6": "ae", "\u00c6": "Ae", "\u0153": "oe", "\u0152": "Oe", "\u0131": "i", "\u0127": "h", "\u0126": "H", "\u014b": "ng", "\u014a": "Ng",
+                         "\u0259": "e", "\u018f": "E", "\u200c": "", "\u200d": "", "\u00b7": " "})
+SPELLED = str.maketrans({"\u00e4": "ae", "\u00c4": "Ae", "\u00f6": "oe", "\u00d6": "Oe", "\u00fc": "ue", "\u00dc": "Ue", "\u00e5": "aa", "\u00c5": "Aa", "\u00f8": "oe", "\u00d8": "Oe"})
+ACCENTS = re.compile("[\u0300-\u036f\u0591-\u05c7\u0610-\u061a\u064b-\u065f\u0670\u1ab0-\u1aff\u1dc0-\u1dff]")
+
+
+def latin(text, spelled=False):
+    """Names in plain letters, for ids and for finding a name however it is spelled: Łukasz is Lukasz. With spelled, Müller is Mueller
+    and not Muller. Letters of other alphabets stay as they are."""
+    text = unicodedata.normalize("NFC", str(text))
+    t = unicodedata.normalize("NFKD", (text.translate(SPELLED) if spelled else text).translate(LETTERS))
+    return unicodedata.normalize("NFC", ACCENTS.sub("", t))
+
+
 def plain(name):
-    t = "".join(c for c in unicodedata.normalize("NFKD", name.lower()) if not unicodedata.combining(c))
+    t = latin(name).lower()
     t = re.sub(r"\(.*?\)|\b(sr|jr|dr|capt|rev|deacon|lt|mrs|mr|miss)\b\.?", " ", t)
     return re.findall(r"[a-z]+", t.replace("'", "").replace("\u2019", ""))
 
@@ -319,18 +346,16 @@ def check(p, tree=None, index_date=""):
             E(f"{i}: this id belongs to someone living on the tree. Living people never go in people.")
         if not x["name"].strip():
             E(f"{i}: no name")
-        if x["sex"] not in ("M", "F"):
-            W(f"{i}: sex should be M or F, as far as the records show")
+        if x["sex"] not in ("M", "F", ""):
+            E(f"{i}: sex should be M, F or empty")
         if x["grade"] not in GRADES:
             E(f"{i}: grade must be PROVEN or LIKELY (leads go in the leads list)")
         if not x["sources"]:
             E(f"{i}: no sources")
         refs(i, x["sources"] + x["death_evidence"])
-        for side, wrong in (("father", "F"), ("mother", "M")):
+        for side in ("father", "mother"):
             if x[side]:
                 person(f"{i} {side}", x[side])
-                if P.get(x[side], {}).get("sex") == wrong:
-                    E(f"{i}: {side} {x[side]} is recorded with sex {wrong}")
         for s in x["spouses"]:
             person(f"{i} spouse", s["id"])
             if s["date"] and not date_ok(s["date"]):
@@ -374,7 +399,7 @@ def check(p, tree=None, index_date=""):
         elif by[1] and dy[0] and dy[0] - by[1] > YEARS:
             W(f"{i}: lived more than {YEARS} years by these dates. Check that they belong to one person.")
         latest = latest_birth(i, P, kids)
-        real = [s for s in x["death_evidence"] if sources.get(s, {}).get("kind") not in (None, "family", "tree")]
+        real = [s for s in x["death_evidence"] if sources.get(s, {}).get("kind") not in (None, *NO_RECORD)]
         row = any(c["about"] == i and c["link"] == "death" and c["verdict"] in PASSED for c in claims)
         if latest is None or latest >= THIS_YEAR - YEARS:
             why = f"may have been born as late as {latest}" if latest else "has no date, and no relative's date, to show when they were born"
@@ -390,6 +415,8 @@ def check(p, tree=None, index_date=""):
             q = P.get(c[side])
             if not q or not c["born"]:
                 continue
+            if side == "mother" and q.get("sex", "F") != "F":
+                high, far = 70, 85
             if early(c["born"]) and early(q["born"]):
                 age, slack = early(c["born"]) - early(q["born"]), loose(c["born"], q["born"])
                 if age < 13 - slack or age > far + slack:
@@ -457,7 +484,7 @@ def check(p, tree=None, index_date=""):
             W(f"{w}: no address. Make sure the title is exact enough to find the record again.")
         if len(s["quote"].split()) > 14:
             W(f"{w}: the quote is long. Keep to a few key words.")
-    strong = lambda i: i in sources and sources[i]["kind"] not in ("family", "tree") and not (sources[i]["access"] != "open" and vague(sources[i]))
+    strong = lambda i: i in sources and sources[i]["kind"] not in NO_RECORD and not (sources[i]["access"] != "open" and vague(sources[i]))
     used = {s for k in ("people", "changes", "stories", "leads", "rejected") for x in p[k] for s in x["sources"]}
     used |= {s for x in people for s in x["death_evidence"]} | {s for c in claims for s in c["sources"]}
     for i in sources:
@@ -497,9 +524,9 @@ def check(p, tree=None, index_date=""):
             if c["verdict"] == "corrected" and not c["correction"].strip():
                 E(f"{w}: corrected, but the correction is empty")
             if g == "PROVEN" and c["sources"] and not any(strong(s) for s in c["sources"]):
-                E(f"{w}: PROVEN, but it rests only on family memory, an online tree or a closed source too vague to find again")
-            elif g == "PROVEN" and c["sources"] and all(sources.get(s, {}).get("kind") == "book" for s in c["sources"]):
-                W(f"{w}: PROVEN from a printed book alone. A family or town history is LIKELY. A printed copy of original records may stay.")
+                E(f"{w}: PROVEN, but it rests only on family memory, an online tree, DNA or a closed source too vague to find again")
+            elif g == "PROVEN" and c["sources"] and all(sources.get(s, {}).get("kind") in COMPILED for s in c["sources"]):
+                W(f"{w}: PROVEN from a printed or lineage book alone. A family, clan or town history is LIKELY. A printed copy of original records may stay.")
             if g == "PROVEN" and len(c["ties"]) < 3:
                 W(f"{w}: fewer than three facts besides the name tie the record to this person")
             if not c["against"].strip():
@@ -592,7 +619,7 @@ def check(p, tree=None, index_date=""):
     ground = {i: 0 for i in wider if i in kin or i not in alive and on_tree(i)}
     apart_line = {} if anchors else {i: 0 for i in alive}        # an entirely new line starts from the living contributor
     dist = reach({**ground, **apart_line}, wider)
-    wary = reach({**{i: 1 if tree.get(i, {}).get("status") == "open" and i not in raised else 0 for i in ground}, **apart_line}, wider)
+    wary = reach({**{i: 1 if tree.get(i, {}).get("status") in ("open", "told") and i not in raised else 0 for i in ground}, **apart_line}, wider)
     if mode != "none":
         for x in people:
             i, d = x["id"], dist.get(x["id"])
@@ -602,7 +629,7 @@ def check(p, tree=None, index_date=""):
             if x["grade"] == "PROVEN" and d:
                 E(f"{i}: PROVEN, but the way back to the tree goes through a link that is only LIKELY. A line is only as strong as its weakest link.")
             elif x["grade"] == "PROVEN" and wary.get(i):
-                W(f"{i}: PROVEN, but hangs from someone the tree itself marks as uncertain (status open)")
+                W(f"{i}: PROVEN, but hangs from someone the tree itself marks as uncertain (status open or told)")
             elif d > 2:
                 W(f"{i}: more than two uncertain links in a row. Work on the lowest one before climbing.")
         apart = [x["id"] for x in people if x["id"] in dist and x["id"] not in direct]

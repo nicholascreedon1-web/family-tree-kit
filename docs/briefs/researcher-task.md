@@ -7,6 +7,7 @@ Read these files first, in full:
 - [path]/research/briefs/shared-brief.md
 - [path]/guide/references/research-playbook.md
 - [path]/guide/references/source-recipes.md
+- [only the parts of path/guide/references/sources-by-place.md for: this line's places and community]
 
 Your line: [SURNAME], [place]. Start from [full name, generation number], whose parents are [not known / LIKELY only].
 
@@ -14,7 +15,7 @@ What we want: [the parents of ..., and as many generations above them as the rec
 
 Start with these, in this order:
 1. [the record most likely to name the parents, and where it should be]
-2. [the next one: a brother's or sister's record, a census household, an obituary]
+2. [the next one: a brother's or sister's record, a household list, a community register]
 3. [the angle nobody has tried]
 
 Browser: [none, use web search and fetch / the person's own browser, in your own tab / the cloud browser].

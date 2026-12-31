@@ -16,7 +16,7 @@ Write:
   anything human. If a link is uncertain, say what the gap is.
 - [About 10] stories: one true episode each, about 90 words, with a title, a hook of at most 70 characters, a year, the people,
   the place, a picture where there is one, and the ids of the sources. Look for the odd detail, the move, the trade, the
-  coincidence, the thing somebody said to a newspaper. Say which are good enough for the highlights.
+  coincidence, the words somebody left behind. Say which are good enough for the highlights.
 - The summary: "How to read this" first, then the family line by line, with a numbered footnote for each claim, then what is
   still open.
 
@@ -25,7 +25,9 @@ Rules:
 - Say "probably" where the record leaves room. Do not turn a guess into a fact because the sentence reads better.
 - Nobody living is named in a story, a biography or a picture text.
 - Plain, warm, short sentences. No em dashes. Original spellings in quotation marks. Quote only a few words from any source.
-- List anything painful separately, such as an early death, an illness or a separation, so that the family can decide first.
+- List anything painful separately, such as an early death, a separation, enslavement, violence or an unexpected
+  parent, so that the owner can decide first. Do not write the story before that.
+- Write in [the language the family chose]. Quote a clerk's label of race or caste as the clerk's word, never as a fact.
 
 Write to [path]/research/stories-wave-[n].json, in the form of data/stories.json. Do not edit data/.
 Finish with the list of titles, the ones for the highlights, and what the family should be asked about.

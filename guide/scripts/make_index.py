@@ -33,7 +33,8 @@ def year_only(date):
 def index_text(data, full=False):
     """(text of the index, ids marked living, ids that may be living)"""
     people = data["people"]
-    P = {p["id"]: {"born": p["born"]["date"], "died": p["died"]["date"], "father": p["father"], "mother": p["mother"],
+    P = {p["id"]: {"born": p["born"]["date"], "died": p["died"]["date"], "father": p["father"], "mother": p["mother"], "sex": p.get("sex") or "",
+                   "parent_kinds": p.get("parent_kinds"), "other_parents": p.get("other_parents"),
                    "married": [years(s.get("date"))[1] for s in p["spouses"]]} for p in people}
     kids, keep, living, maybe = children_of(P), [], [], []
     for p in people:

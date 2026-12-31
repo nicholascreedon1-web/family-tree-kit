@@ -14,8 +14,10 @@
 It turns the picture upright, saves it as a jpg in site/img/ without hidden data such as where a photo was taken, and adds the entry to
 data/artifacts.json. The size and the small copy are made by the build. Afterwards run python3 tools/build.py --publish.
 Cover or crop out living people first."""
-import argparse, glob, json, os, re, sys, unicodedata
+import argparse, glob, json, os, re, sys
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, B + "/guide/scripts")
+from validate_packet import latin
 FILE, KINDS = B + "/data/artifacts.json", ("record", "newspaper", "book page", "photograph", "portrait", "postcard", "map")
 
 
@@ -31,8 +33,7 @@ def records(kind):
 
 
 def slug(text):
-    t = "".join(c for c in unicodedata.normalize("NFKD", text.lower()) if not unicodedata.combining(c))
-    return "-".join(re.findall(r"[a-z0-9]+", t)[:6]) or "picture"
+    return "-".join(re.findall(r"[a-z0-9]+", latin(text).lower())[:6]) or "picture"
 
 
 def note(text):

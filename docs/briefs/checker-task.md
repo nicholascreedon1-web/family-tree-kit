@@ -18,12 +18,14 @@ For each claim:
    the verdict is "not checked".
 2. Copy the key words yourself, as spelled in the record.
 3. Is it our person? Look for at least three matching facts besides the name, and write them down.
-4. Does it say what is claimed? A marriage intention is not a marriage, and a lodger is not a son.
+4. Does it say what is claimed? A marriage intention is not a marriage, and a lodger is not a son. Could someone have had reason to
+   state it falsely or differently? Which relationship does it prove: birth, legal, or on paper?
 5. Make one quick search for something that contradicts it, and write down what you searched.
 6. Give the verdict: confirmed, corrected, not confirmed, wrong or not checked.
 7. If there is no picture and you have the record open, save one, cropped to the entry.
 
-For a line from a printed genealogy, open the page of the book, and check above all the join: is the person in the book ours?
+A record you cannot read, in any language, is "not checked". Otherwise give the original words and your own translation.
+For a line from a printed genealogy or a lineage book, open the page, and check above all the join: is the person in the book ours?
 
 Write to [path]/research/verify-wave-[n].md:
 - one row for each claim: number | person | link | to | verdict | grade after (PROVEN, LIKELY or LEAD) |

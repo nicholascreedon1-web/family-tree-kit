@@ -40,7 +40,7 @@ Never push to `main`, never merge, and never change a file outside your own pack
 
 ## Pictures, and what to leave out
 
-Hand in every picture that helps: record images and screenshots from any site, photographs of papers and gravestones, old family photographs. List each one under `images` and say where it came from. Crop out or cover living people, and send no photographs of children.
+Hand in every picture that helps: record images and screenshots from any site, photographs of papers and gravestones, old family photographs. List each one under `images` and say where it came from. Crop out or cover living people, and send no photographs of children who may be living.
 
 Leave out passwords and sign-in details, and anything about living people beyond a name.
 

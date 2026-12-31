@@ -1,8 +1,8 @@
 # When only a person can open the door
 
-Many records that matter sit behind something an assistant must not do: making an account, typing a password, passing a "verify you are human" check, paying, visiting a library, writing to an archive, or asking an aunt. The project this process comes from found that out the useful way. One free account on one large records site, made by the family in a few minutes, opened birth registers, censuses, draft cards and parish books that had been closed before. Nothing else unlocked as much. Ask about it early.
+Many records that matter sit behind something an assistant must not do: making an account, typing a password, passing a "verify you are human" check, paying, visiting a library, writing to an archive, or asking an aunt. The project this process comes from found that out the useful way. One free account on one large records site, made by the family in a few minutes, opened registers of many kinds that had been closed before. Nothing else unlocked as much. So find out first where this family's records are kept, and if they need an account, ask at the start.
 
-So a locked source is a decision for the person, and your job is to make that decision easy and well informed. FamilySearch is the example used here, but the pattern is the same for a paid site, a library card, a certificate from a county office or a phone call to a cousin.
+So a locked source is a decision for the person, and your job is to make that decision easy and well informed. FamilySearch is the example used here, but the pattern is the same for a paid site, a library card, a certificate from a registry office or a phone call to a cousin.
 
 ## First, know how you will read it
 
@@ -16,7 +16,7 @@ If a site asks for proof that someone is human, do what your own tool allows. If
 
 ## The list of doors to open
 
-Build as much as you can from open sources first. Then give the person one short list, best first: what each sign-in or errand would unlock, for which ancestor, what it costs, and how long it takes. They pick.
+Early on, and again when the open sources are used up, give the person one short list, best first: what each sign-in or errand would unlock, for which ancestor, what it costs, and how long it takes. They pick.
 
 ## The access request
 
@@ -35,7 +35,7 @@ Build as much as you can from open sources first. Then give the person one short
 
 Example wording. Use the ending that is true for you.
 
-> The birth registers for your great-grandfather's town in the 1890s are on FamilySearch, which is free but needs an account. They should show his birth entry with his mother's name. If you make a free account at familysearch.org, [I can read the records in your browser while you are signed in / I will give you a link to each record and you can send me a screenshot]. It takes about five minutes, and it is fine to say no or not now. Please don't send me the password. I will only search, read and save pictures of the records.
+> The birth registers for your great-grandfather's town in the 1890s are on FamilySearch, which is free but needs an account. They should show his birth entry with his parents' names. If you make a free account at familysearch.org, [I can read the records in your browser while you are signed in / I will give you a link to each record and you can send me a screenshot]. It takes about five minutes, and it is fine to say no or not now. Please don't send me the password. I will only search, read and save pictures of the records.
 
 ## What you never do
 
@@ -44,7 +44,11 @@ Example wording. Use the ending that is true for you.
 - Break through a paywall or a block. Look for the same record somewhere open, or ask.
 - Use one person's sign-in for another. Each contributor uses their own accounts. Credentials never go in a file, a packet or a repository.
 - Add, edit, attach or message anything on a records site, or open its account or settings pages.
-- Contact an archive, a church, a cemetery or a relative in the person's name. Draft the message for them to send.
+- Contact an archive, a religious office, a cemetery or a relative in the person's name. Draft the message for them to send.
+
+## Closed records
+
+A register closed by a privacy law is often open to a direct descendant. Find out which office holds it and what proof of descent it asks for, draft the request, and have the person send it. The same goes for an original birth record after an adoption, where the rules differ from place to place.
 
 ## Using an opened source well
 
@@ -59,12 +63,12 @@ Example wording. Use the ending that is true for you.
 
 | Source | What a person must do | What it tends to unlock |
 |---|---|---|
-| FamilySearch | Free account, stay signed in | US censuses 1850 to 1950, state censuses, births, marriages and deaths with register images, passenger lists, naturalisations, draft cards, Irish civil indexes, parish books and civil registers for a great many countries |
-| Ancestry, Findmypast, MyHeritage, newspapers.com | Paid. Many public libraries give free access inside the building, some from home with a card. Ask whether they already subscribe. | Directories, newspapers, census images, original certificates |
+| FamilySearch | Free account, stay signed in | Civil and religious registers with images, household lists, migration, military and court files, and some lineage books, for a great many countries |
+| Subscription sites such as Ancestry, Findmypast, MyHeritage and Newspapers.com | Paid. Many public libraries give free access inside the building, some from home with a card. Ask whether they already subscribe. | Directories, newspapers, household lists, certificates |
 | Find a Grave, BillionGraves | Often block automated reading. The person can look, tell you what the stone says, and send a screenshot. | Burial places, dates, family plots |
-| State and county record offices | An email or a form, sometimes a small fee | Certificates that name parents. These settle more open questions than anything else. |
-| Archives abroad | An email, often in the local language | Baptisms and civil births naming parents and grandparents |
-| The family itself | A call or a message to an older relative | Maiden names, middle names, who is in a photograph, where the family Bible went. Ask for phone photos of certificates, letters and old pictures, front and back |
+| Registry offices | A form or an email, sometimes a small fee or proof of descent | Certificates, many of which name parents |
+| Archives, religious offices and lineage keepers | An email in the local language, or a visit, perhaps by a relative on the spot | Registers and books that name parents and grandparents |
+| The family itself | A call or a message to an older relative | Names at birth and other names, who is in a photograph, who kept the family's papers or book. Ask for phone photos of certificates, letters and old pictures, front and back |
 
 If you meet a gated source that is not in this table, note what it needed and what it held, so that the next session knows.
 
