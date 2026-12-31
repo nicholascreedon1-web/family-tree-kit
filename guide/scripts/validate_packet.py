@@ -23,8 +23,6 @@ ACCESS = ("open", "free-account", "paid", "offline")
 FIELDS = ("name", "born.date", "born.place", "died.date", "died.place", "father", "mother", "spouse", "bio", "status")
 REQUESTS = ("open", "granted", "later", "declined", "waiting")
 STATES = ("exhausted", "waiting", "paused")
-CLOSED = ("familysearch", "ancestry.", "ancestry", "findmypast", "myheritage", "newspapers.com", "fold3", "genealogybank", "geneanet", "thegenealogist",
-          "newspaperarchive")
 ID = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)+$")
 DATE = re.compile(r"^(?:(abt|bef|aft|bapt|before) )?(\d{4})(?:-(\d\d)(?:-(\d\d))?)?(?: to (\d{4}))?")
 
@@ -648,15 +646,9 @@ def check(p, tree=None, index_date=""):
         for i in s["people"]:
             person(f"stories[{n}]", i)
     for n, m in enumerate(p["images"], 1):
-        w, where = f"images[{n}]", " ".join((m["source_url"], m["holder"], m["title"], m["licence"])).lower()
-        may = m.get("may_publish")
-        if may not in (True, False, "unknown"):
-            E(f"{w}: may_publish must be true, false or \"unknown\"")
-        if may is True:
-            for k, label in (("source_url", "source address (write 'family photograph' for the family's own)"), ("holder", "holder"),
-                             ("licence", "licence or permission")):
-                if not m[k].strip():
-                    E(f"{w}: marked publishable with no {label}")
+        w = f"images[{n}]"
+        if not m["source_url"].strip() and not m["holder"].strip():
+            W(f"{w}: no note of where the picture came from. Say it in source_url, or write 'family photograph' for the family's own.")
         for i in m["people"]:
             person(w, i)
     for key in ("leads", "rejected"):

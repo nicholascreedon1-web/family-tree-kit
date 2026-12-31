@@ -2,19 +2,23 @@
 """Build the site. This is the only command needed, and the only right order.
 
   python3 tools/build.py                      every step: corrections, merge, gates, indexes, browser test
-  python3 tools/build.py --publish            the same, and public/ is replaced by the new site, but only after every test has passed
-  python3 tools/build.py --removal "reason"   allow fewer records than the last committed build, for a deliberate removal
-  python3 tools/build.py --no-browser         leave the browser test out. For trying things only, never before publishing.
+  python3 tools/build.py --publish            the same, and then public/ and family-tree.html are replaced, but only if every step passed
+  python3 tools/build.py --removal "reason"   allow fewer records than the last build, for a deliberate removal
+  python3 tools/build.py --no-browser         leave the browser test out, for a quick look while you work
   python3 tools/build.py --publish --no-browser-because "reason"
-                                              only where no browser can be installed. The gates still run. A person then has to open
-                                              public/ and look at every view before it goes anywhere.
+                                              finish without the browser test, and say why
 
-Stops with exit code 1 at the first step that fails. The gates can never be left out. A new tree has no corrections, and none are
+family-tree.html is the whole tree in one file, and public/ is the same thing as a folder for a web host. If Playwright or a browser
+is missing, the browser test is skipped with a line that says so, and the build goes on. Then open family-tree.html and look at every
+view yourself. To try that out, set the environment variable FAMILY_TREE_NO_BROWSER to any text.
+
+Stops with exit code 1 at the first step that fails, and then public/ and family-tree.html are as they were. The gates always run. A new tree has no corrections, and none are
 needed. If there are any, they are scripts named tools/fixes1.py, tools/fixes2.py and so on, found by themselves and run in number
 order before merge.py. The browser test takes about five minutes, so allow ten. What merge.py printed is kept in scratch/merge-output.txt."""
-import argparse, json, os, re, subprocess, sys, time
+import argparse, glob, importlib.util, json, os, re, subprocess, sys, time
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INDEX, OVERRIDES = "guide/scripts/make_index.py", B + "/data/overrides.json"
+KEPT = "public/ and family-tree.html are as they were before."
 ENV = dict(os.environ, PYTHONUTF8="1")                     # so that Windows reads and prints every alphabet
 
 
@@ -40,7 +44,7 @@ def run(name, *args, quiet=False):
     if out and (not quiet or r.returncode):
         print(out)
     if r.returncode:
-        sys.exit(f"\nBUILD FAILED at {name} (exit code {r.returncode}). Nothing after it was run. public/ is as it was before, so there is nothing new to commit there.")
+        sys.exit(f"\nBUILD FAILED at {name} (exit code {r.returncode}). Nothing after it was run. {KEPT}")
     print(f"   ok, {time.time() - start:.0f} s", flush=True)
     return r.stdout
 
@@ -48,7 +52,34 @@ def run(name, *args, quiet=False):
 def browser(*args):
     out = run("tools/check_app.py", *args)
     if not re.search(r"^Problems: 0$", out, re.M):
-        sys.exit("\nBUILD FAILED: the browser test did not end with 'Problems: 0'. public/ is as it was before.")
+        sys.exit("\nBUILD FAILED: the browser test did not end with 'Problems: 0'. " + KEPT)
+
+
+def no_browser():
+    """Why the browser test cannot run here, or nothing if it can."""
+    if os.environ.get("FAMILY_TREE_NO_BROWSER"):
+        return "FAMILY_TREE_NO_BROWSER is set"
+    if importlib.util.find_spec("playwright") is None:
+        return "Playwright is not installed (python3 -m pip install playwright)"
+    try:
+        r = subprocess.run([sys.executable, B + "/tools/check_app.py", "--probe"], cwd=B, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=ENV, timeout=90)
+        return "" if r.returncode == 0 else "no browser could be started (python3 -m playwright install chromium)"
+    except subprocess.TimeoutExpired:
+        return "the browser did not start"
+
+
+def scorecard():
+    """How far the tree has come. Only a help for the next sitting, so nothing that goes wrong here can fail a build."""
+    r = subprocess.run([sys.executable, B + "/tools/scorecard.py", "--short"], cwd=B, capture_output=True, text=True, encoding="utf-8", env=ENV)
+    print("\n" + (r.stdout.rstrip() if r.returncode == 0 else "The scorecard could not be made. The build itself is fine."), flush=True)
+
+
+def has_pictures():
+    for path in glob.glob(B + "/data/artifacts*.json"):
+        with open(path, encoding="utf-8") as f:
+            if json.load(f):
+                return True
+    return False
 
 
 def main():
@@ -59,16 +90,13 @@ def main():
     ap.add_argument("--no-browser-because", default="", metavar="REASON")
     a = ap.parse_args()
     if a.publish and a.no_browser:
-        sys.exit("--publish runs the browser test. If no browser can be installed here, use --no-browser-because and say why.")
-    blind = a.no_browser or bool(a.no_browser_because.strip())
-    missing = []
-    for mod, pip in (("PIL", "pillow"), *(() if blind else (("playwright", "playwright"),))):
-        try:
-            __import__(mod)
-        except ImportError:
-            missing.append(pip)
-    if missing:
-        sys.exit(f"BUILD FAILED: missing {', '.join(missing)}. Run: python3 -m pip install -r requirements.txt")
+        sys.exit("--publish runs the browser test, and skips it by itself when there is no browser. To leave it out for another reason, use --no-browser-because and say why.")
+    if importlib.util.find_spec("PIL") is None and has_pictures():
+        sys.exit("BUILD FAILED: the tree has pictures, and the library that makes them smaller, Pillow, is missing. Run: python3 -m pip install pillow")
+    why = a.no_browser_because.strip() or ("--no-browser was given" if a.no_browser else no_browser())
+    blind = bool(why)
+    if blind:
+        print(f"The browser test is skipped: {why}.", flush=True)
     os.makedirs(B + "/scratch", exist_ok=True)
     order = fixes()
     if not order and os.path.exists(OVERRIDES):
@@ -91,13 +119,15 @@ def main():
         if not blind:
             browser("scratch/public-new")
         run("tools/make_public.py", "--swap")
+        run("tools/single_file.py")
     elif not blind:
         browser()
+    scorecard()
     if a.publish and blind:
-        print(f"\nBUILD OK, but public/ has NOT been tested in a browser: {a.no_browser_because.strip()}\nOpen it with "
-              "python3 tools/preview.py and look at every view, on a wide window and a narrow one, before it goes anywhere.")
+        print(f"\nBUILD OK. family-tree.html and public/ are ready. The browser test was skipped ({why}), so open family-tree.html and look at every "
+              "view, in a wide window and a narrow one.")
     else:
-        print("\nBUILD OK" + (" (without the browser test, so not to be published)" if blind else ", and public/ is ready" if a.publish else ""))
+        print("\nBUILD OK" + (", and family-tree.html and public/ are ready" if a.publish else ". The browser test was skipped" if blind else ""))
 
 
 if __name__ == "__main__":

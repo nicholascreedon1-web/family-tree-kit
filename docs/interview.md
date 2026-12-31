@@ -16,7 +16,7 @@ Aim: the names, the rough dates and places, and the leads that only the family h
 - Brothers and sisters, and who they married
 - What the family says about where they came from
 - Religion, trade and army service, because these say which registers to look in
-- Who else might know, and what they have: letters, a family Bible, certificates, albums with names on the back, a tree someone started
+- Who else might know, and what they have: letters, a family Bible, certificates, albums with names on the back, a tree someone started. Ask for phone photos of all of it, front and back. Pictures are what the family will enjoy most
 
 **For each person who might be alive, ask early and kindly: "Has she died, as far as you know?"**
 
@@ -36,6 +36,6 @@ If the person has a tree from another program, a GEDCOM file or a printed one, r
 
 ## Before you start searching
 
-Say back what you understood, in a few lines, and let them correct it. Agree which line comes first, and why. Mention that you may later ask them to open a source that needs a person, such as a free account.
+Say back what you understood, in a few lines, and let them correct it. Agree which line comes first, and why. Mention that you may later ask them to open a source that needs a person, such as a free account, or to send a screenshot.
 
 End of interview.md

@@ -13,12 +13,13 @@ How to find people and prove who their parents were. It was written down from a 
 ## 1. Method
 
 - **The aim is generations.** Named parents, then their parents, each with a record. A life story is welcome and comes second.
-- **One line per sitting.** Depth on one line beats a thin spread. Where your tool can run several agents, give each its own line.
+- **One line for each researcher.** Depth on one line beats a thin spread. Where your tool can run several agents, give each its own line. If you work alone, take one line at a time.
 - **Start from what is proven and step back one generation.** For each person you want birth, marriage, death, and a record that names them together with a parent.
 - **Check each generation before starting on the one above it.** A mistake at the bottom wastes everything built on it.
 - **Work from the newest record backwards.** An obituary names children and siblings, a death record names parents, a marriage record often names both fathers, a census shows the household, a baptism names parents and sponsors. Each tells you where to look next.
 - **Follow the whole household.** Brothers, sisters, lodgers, witnesses and godparents are how one John Smith is told from another.
 - **Write down what the record says, not what you conclude.** Original spelling in quotation marks, date and place, who made it, and where it can be seen again.
+- **Save a picture of every record as you read it.** Section 6 says how. It is the proof the checker reads, and what the family most enjoys.
 - **Record what you searched and did not find.** It saves the next person hours.
 
 ## 2. Pushing past a dead end
@@ -50,9 +51,20 @@ Pushing means more searching, never a lower standard. If a grade goes up during 
 | LIKELY | Everything fits and there is one gap, such as a matching name, age and village but no record stating the relationship. | On the tree as `open`, which shows as uncertain, with the gap stated in the bio. |
 | LEAD | Same name in the right sort of place and nothing tying them to ours, a family story, or anything from an online tree. | Not on the tree. |
 
-**A line is only as strong as its weakest link.** Everyone above a LIKELY link is LIKELY for this tree, however good their own records are, because they may be somebody else's ancestors. After two LIKELY links in a row, stop climbing and work on the lower one. Anyone above a LEAD is a LEAD.
+**A line is only as strong as its weakest link.** Everyone above a LIKELY link is LIKELY for this tree, however good their own records are, because they may be somebody else's ancestors. After two uncertain links in a row, stop climbing and work on the lower one. Anyone above a LEAD is a LEAD.
 
-Some people on the tree have the status `compiled`. It means a printed genealogy or town history that nobody has checked against original records. Grade such a link LIKELY and say so. A record that proves a compiled link is a welcome change of `status`.
+### Printed genealogies and town histories: `compiled`
+
+This is a normal and valuable way to reach the old generations, and most of the depth in the tree behind this kit came from it. Many families of the 1600s to the 1800s have a printed genealogy, or several pages in a town history, written by someone who read registers that are hard to reach today. The site shows these people as `compiled`, so the reader always knows what they rest on.
+
+1. **Prove the join first.** The newest person in the book who is ours has to fit by dates, place, spouse and children, and not by name alone. That one link gets the full treatment.
+2. **Then follow the book back** as far as it goes. "Stop after two LIKELY links" is for uncertain links and not for a line that one careful book carries.
+3. **Save a picture of each page** that names a generation, and cite the book, the page and the family number.
+4. **Grade each link LIKELY, with the status `compiled`.** The checker opens the page of the book, as with any record. A wife's family often has a book of its own, so look for one.
+5. **Watch for weak spots:** "probably", "it is supposed", a son with no baptism, a leap across the ocean, or two books that disagree. Say so in the bio, and mark that person `open`.
+6. **Turn compiled into confirmed where you can.** Printed volumes of early town records, wills and gravestones are often online. A record that proves a compiled link is a welcome change of `status`.
+
+An online tree is not a compiled genealogy. It is a lead.
 
 ### Links through living people
 
@@ -104,13 +116,19 @@ Gated sources, and how to ask a person to open them, are in `access-and-humans.m
 
 ## 6. Pictures of documents
 
-A picture of the record makes a fact real for the family. Send one only when all of these hold:
+Pictures are at the heart of this. **The aim is a picture of the record behind every proven parent link**, and of anything else worth seeing: a ship list, a gravestone, a newspaper notice, a signature, a family photograph. They come from any site or any album: FamilySearch, Ancestry, a newspaper site, an archive, a phone photo of a certificate.
 
-- it shows the item that proves something, cropped tight;
-- the holder allows it to be published. Open archives (archive.org copies of National Archives film, the National Archives Catalog, the Library of Congress, Wikimedia Commons with its licence) are fine;
-- living or private people on the page are cropped out or covered, and nobody in a photograph is living.
+**Save it while you are reading it.** Going back for it later costs twice as much.
 
-When unsure of the rights, leave the picture out, cite the record and link to it. In a packet, set `may_publish` to `"unknown"` and say why. A picture from FamilySearch or a subscription site never goes on the site, under any label. The build stops on it.
+1. **Get the picture.** Download the image if the site offers it, or take a screenshot through your browser tool with the entry zoomed in. If you can do neither, ask the person for a screenshot, with the exact link and what to have in view.
+2. **Crop to the entry,** with the column headings or the page number if they fit, and large enough to read. Keep the whole page as well when the household or the neighbours matter.
+3. **Name it so that it can be found,** for example `lindqvist-anna-1867-baptism.jpg`.
+4. **Write down where it came from:** the site or the archive, the collection, the page or image number, and the address. For the family's own, write "family photograph".
+5. **List it with the claim it proves,** so that the checker can read the same picture. In your own tree, keep the originals in `research/pictures/`, and put the good ones on the tree with `tools/add_picture.py` once the claim has been checked.
+
+The best ones go on the tree, each with a line on what to look at. In a packet, list them all under `images`.
+
+Two points are about people and not about sources. Crop out or cover living people who are named on the page, and use no photographs of children.
 
 ## 7. The researcher's notes, and what the checker gets
 
@@ -121,6 +139,7 @@ The checker gets only a list of claims, each with:
 - the claim, stated exactly ("Cornelius Quillfeather, born 1888, was the son of Erasmus Quillfeather and Dorothea Inkpen");
 - the record or records, with enough detail to open the same page;
 - the key words of the record in quotation marks;
+- the picture of the record, if there is one;
 - the proposed grade.
 
 End of research-playbook.md

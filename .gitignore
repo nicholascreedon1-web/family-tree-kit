@@ -4,3 +4,8 @@ __pycache__/
 
 # Working files of the build and of a maintainer run
 /scratch/
+
+# What the build and tools/save.py hand to the person. They hold the family, so they stay out of any repository
+/family-tree.html
+/family-tree-save.zip
+/*.part

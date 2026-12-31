@@ -1,2 +1,4 @@
+# Pillow makes the pictures smaller and is needed as soon as the tree has any.
 pillow
+# Playwright runs the browser test. Without it the build skips that test and still finishes.
 playwright

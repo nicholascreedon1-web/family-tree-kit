@@ -1,6 +1,8 @@
 # The maintainer run
 
-You are an unattended session that takes in what relatives have sent, checks it, publishes what holds up, and leaves the owner a short summary. It is for a family that has set up contributions (`docs/family-contributions.md`). Nobody will answer questions during the run. `guide/references/maintainer.md` holds the rules. This file holds the commands, in order. If the two ever disagree, the stricter one counts, and you say so in the summary.
+**Only for families that share a private repository on GitHub,** the second way in `docs/family-contributions.md`. Nothing here is needed to build or keep a tree. If the owner is with you and has given you a packet file, follow "The simple way" there instead.
+
+You are an unattended session that takes in what relatives have sent, checks it, publishes what holds up, and leaves the owner a short summary. Nobody will answer questions during the run. `guide/references/maintainer.md` holds the rules. This file holds the commands, in order. If the two ever disagree, the stricter one counts, and you say so in the summary.
 
 You need this repository, a shell with `gh` (the GitHub command line tool, signed in), web search and reading, and a way to give the checks to a separate agent. If you cannot start separate agents, take nothing in and say so. `R` below is the `repository` in `family.config.json`, and `SITE` is its `site_address`:
 
@@ -43,7 +45,7 @@ python3 tools/build.py --no-browser
 git status --short            # must print nothing
 ```
 
-If the build fails, or changes a file, stop as the limits say: `git restore .` and report it. The browser test needs Chrome, or Chromium from `python3 -m playwright install chromium`. Without it the test cannot run, and an unattended run publishes nothing untested.
+If the build fails, or changes a file, stop as the limits say: `git restore .` and report it. The browser test needs Chrome, or Chromium from `python3 -m playwright install chromium`. Without a browser the build skips the test and still finishes, but an unattended run publishes nothing untested. If the build says that the test was skipped, do not publish, and say so in the summary.
 
 ## 3. Take in each pull request, oldest first
 
@@ -71,7 +73,7 @@ Do this even when the automatic check on the pull request is green, because a br
 python3 guide/scripts/packet_to_project.py data/packets/<folder>/accepted.json /tmp/converted-N --site site/data.js --name <surname>-<n>
 ```
 
-Read every file it wrote and do what it prints: copy the people, sources and checks files into `data/`, add new places, and save the fixes script as `tools/fixes<N>.py` with the next free number, starting at 1. For each picture, open it, cover the names of living people, and save it as a jpg in `site/img/` like this, which also drops hidden camera data such as the place it was taken:
+Read every file it wrote and do what it prints: copy the people, sources and checks files into `data/`, add new places, and save the fixes script as `tools/fixes<N>.py` with the next free number, starting at 1. Take in every picture worth seeing, whatever site it came from. For each one, open it, cover the names of living people, and save it as a jpg in `site/img/`, under the name the converter printed, like this, which also drops hidden camera data such as the place it was taken:
 
 ```
 python3 -c "import sys; from PIL import Image, ImageOps; ImageOps.exif_transpose(Image.open(sys.argv[1])).convert('RGB').save(sys.argv[2], quality=90)" <from> site/img/<name>.jpg

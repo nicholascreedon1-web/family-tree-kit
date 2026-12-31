@@ -3,7 +3,7 @@
 
   python3 tools/gates.py [--removal "why there are fewer records than before"]
 
-It holds the rules on living people, on pictures, on private fields, and on checking every parent link before it goes in.
+It holds the rules on living people, on private fields, and on checking every parent link before it goes in.
 Exits 1 and says why if any rule is broken. Nothing here is a matter of taste, so do not weaken a rule to get a build
 through. Accepted exceptions go in data/gates-allow.txt, and accepted merge warnings in data/known-warnings.txt, each with a
 comment that says why. On success the counts are written to data/build-counts.json."""
@@ -24,12 +24,11 @@ ALLOWED = {
     "artifacts": "id file width height title date kind source people place caption reading transcription thumb",
     "stories": "id year date title text people artifact place sources feature hook tag"}
 # Fields that belong in a packet or in private notes. None of them may appear anywhere, at any depth.
-PRIVATE = set("""grade checker checked_by check claims verdict seen_as grade_after ties against link_evidence access accessed quote contributor
+PRIVATE = set("""owner_override grade checker checked_by check claims verdict seen_as grade_after ties against link_evidence access accessed quote contributor
 contributed_by family_knowledge said_by words notes_for_maintainer notes_private death_evidence possible_match match_note living_links
 adult own_view may_publish holder access_requests leads rejected generation_table line_ends searched_without_success next_steps
 email phone contact""".split())
-NEVER = ("living", "under-18", "maybe-living", "recent-death", "picture", "private", "unchecked", "no-record", "do-not-publish")      # rules with no exceptions, whatever the allow file says
-NOT_PUBLIC_FILE = re.compile(r"^(fs-|check-only)", re.I)
+NEVER = ("living", "under-18", "maybe-living", "recent-death", "private", "unchecked", "no-record", "do-not-publish")      # rules with no exceptions, whatever the allow file says
 
 
 # What gives a living person away when it stands in the same sentence as the name. A recent year or a place on the map counts too.
@@ -38,6 +37,12 @@ GIVEAWAY = re.compile(r"\b(born|birthday|aged?|years? old|liv(es?|ing)|resid(es?
 LIVING_WORDS = re.compile(r"\((still )?living\)|\b((still|now|currently) (lives|living|alive|resides|works)|is (still )?(living|alive)|(he|she|they) (lives|live|works|work) (in|at|near|for)|"
                           r"survived by (?!(his |her |their )?family\b)|survivors (include|are|were))", re.I)
 BORN = re.compile(r"\b(?:born|birthday|date of birth|b\.)[^.;]{0,40}?\b(1[89]\d\d|20\d\d)\b", re.I)
+
+
+def owner_confirmed(c):
+    """The owner's own decision, written in the check row, to show a LIKELY link as confirmed. Only the owner may set it."""
+    o = c.get("owner_override")
+    return isinstance(o, dict) and o.get("status") == "confirmed" and all(str(o.get(k) or "").strip() for k in ("date", "basis"))
 
 
 def flat(text):
@@ -201,13 +206,8 @@ def gate(F, warnings, known, allowed, before, removal, raw_people, checks, priva
 
     # 2. Pictures ------------------------------------------------------------------------------------------------
     for a in F["artifacts"]:
-        src = a.get("source") or {}
-        for f in (a["file"], a.get("thumb") or ""):
-            if NOT_PUBLIC_FILE.match(os.path.basename(f)):
-                fail("picture", a["id"], f"{a['id']}: {f} was saved for checking only")
-        where = " ".join(str(v) for v in [*src.values(), S.get(src.get("id"), {}).get("url", "")])
-        if not where.strip():
-            fail("picture", a["id"], f"{a['id']}: the picture has no source. Say where it comes from, or 'family photograph' as the title of the source.")
+        if not any(str(v or "").strip() for v in (a.get("source") or {}).values()):        # which pictures go in is the owner's choice
+            notes.append(f"WARNING: the picture {a['id']} has no note of where it came from. Say it in its source, or write 'Family photograph' as the title.")
 
     scan(F, private, fail, notes)
 
@@ -246,7 +246,7 @@ def gate(F, warnings, known, allowed, before, removal, raw_people, checks, priva
             if removal:
                 notes.append(f"{k}: {before[k]} before, {now[k]} now, removed on purpose: {removal}")
             else:
-                bad.append(f"[counts] {k}: {before[k]} in the last committed build, {now[k]} now. Something was lost. For a deliberate removal "
+                bad.append(f"[counts] {k}: {before[k]} in the last build, {now[k]} now. Something was lost. For a deliberate removal "
                            'run with --removal "the reason"')
         if len({x["id"] for x in F[k]}) != now[k]:
             bad.append(f"[counts] {k}: an id is used twice")
@@ -351,7 +351,7 @@ def gate(F, warnings, known, allowed, before, removal, raw_people, checks, priva
                 fail("unchecked", key, f"{p['id']}: the check of the {side} came back '{c.get('verdict')}', graded '{c.get('grade_after')}'. Take the link out.")
             elif c["grade_after"] == "PROVEN" and (c["verdict"] not in ("confirmed", "corrected") or not str(c.get("read") or "").strip() or c.get("seen_as") not in ("image", "index", "snippet")):
                 fail("unchecked", key, f"{p['id']}: the link to the {side} is PROVEN, but its check row does not show that a record was opened and read")
-            elif c["grade_after"] == "LIKELY" and q["status"] == p["status"] == "confirmed":
+            elif c["grade_after"] == "LIKELY" and q["status"] == p["status"] == "confirmed" and not owner_confirmed(c):
                 fail("unchecked", key, f"{p['id']}: the link to the {side} is only LIKELY, so {q['id']} should have the status open (or compiled)")
     for i, p in P.items():                                        # asked for by the process, and only reminded of here
         for m in p["spouses"]:
@@ -361,15 +361,20 @@ def gate(F, warnings, known, allowed, before, removal, raw_people, checks, priva
     return bad, notes, now
 
 
-def committed_counts():
-    """From the last commit if there is one, so that a trial build in between cannot move the mark."""
-    r = subprocess.run(["git", "-C", B, "show", "HEAD:./data/build-counts.json"], capture_output=True, text=True)
-    if r.returncode == 0:
-        return json.loads(r.stdout)
+def earlier_counts(demo):
+    """What the last build counted. In a folder kept with git, the last commit says it, so that a trial build in between cannot move the
+    mark. The numbers of the demo mean nothing for a real family, so they are passed over."""
+    found = []
+    try:
+        r = subprocess.run(["git", "-C", B, "show", "HEAD:./data/build-counts.json"], capture_output=True, text=True)
+        if r.returncode == 0:
+            found.append(json.loads(r.stdout))
+    except (OSError, ValueError):                            # no git here, which is fine
+        pass
     if os.path.exists(COUNTS):
         with open(COUNTS, encoding="utf-8") as f:
-            return json.load(f)
-    return {}
+            found.append(json.load(f))
+    return next((c for c in found if demo or not c.get("demo")), {})
 
 
 def raw_people():
@@ -392,9 +397,8 @@ def main():
     a = ap.parse_args()
     if not os.path.exists(MERGE_LOG) or os.path.getmtime(MERGE_LOG) < os.path.getmtime(B + "/site/data.js"):
         sys.exit("GATES: no record of what merge.py printed for this build. Run tools/build.py, which keeps it.")
-    cfg, before = config.load(), committed_counts()
-    if before.get("demo") and not cfg.get("demo"):           # the demo family has been cleared, so its numbers mean nothing here
-        before = {}
+    cfg = config.load()
+    before = earlier_counts(bool(cfg.get("demo")))
     if not os.path.isfile(PRIVATE_NAMES):
         sys.exit("GATES: research/do-not-publish.txt is missing. It lists names that must never be published, and may hold only comments. Put it back.")
     private, checks = lines(PRIVATE_NAMES), []
@@ -405,7 +409,7 @@ def main():
     bad, notes, now = gate(load_site(B + "/site/data.js"), read_merge_log(MERGE_LOG), lines(B + "/data/known-warnings.txt"),
                            lines(B + "/data/gates-allow.txt"), before, a.removal.strip(), list(raw_people()), checks, private)
     for n in notes:
-        print("note: " + n)
+        print(n if n.startswith("WARNING") else "note: " + n)
     if bad:
         print(f"GATES: {len(bad)} failed")
         print("\n".join("  - " + x for x in bad))

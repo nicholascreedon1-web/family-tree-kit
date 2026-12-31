@@ -5,7 +5,7 @@
   python3 tools/preview.py --stop     stop the server
 
 Only this computer can open the address. If you work on another machine than the person, such as a cloud copy, show them the
-screenshots in scratch/app-check/ instead."""
+file family-tree.html, which needs no server, or the screenshots in scratch/app-check/."""
 import functools, http.server, json, os, secrets, subprocess, sys, threading, time, urllib.request
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NOTE = B + "/scratch/preview.json"

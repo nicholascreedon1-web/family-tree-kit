@@ -1,6 +1,6 @@
 # The data format
 
-Everything on the site comes from JSON files in `data/` and from `family.config.json`. `tools/merge.py` puts them together into `site/data.js`. The demo family is a working example of every kind, so look at its files before you clear it, or at the kit's own repository afterwards.
+Everything on the site comes from JSON files in `data/` and from `family.config.json`. `tools/merge.py` puts them together into `site/data.js`. The demo family is a working example of every kind, so look at its files before you clear it, or in a fresh copy of the kit afterwards.
 
 1. Files and ids
 2. Dates and places
@@ -36,15 +36,16 @@ Places: write the same place the same way everywhere, from small to large: `Berg
  "born": {"date": "1888-05-30", "place": "Bristol, England"}, "died": {"date": "1961-12-24", "place": "Halifax, Nova Scotia, Canada"},
  "father": "quillfeather-erasmus-1859", "mother": "inkpen-dorothea-1863",
  "spouses": [{"id": "thistledown-philippa-1892", "date": "1915-10-02", "place": "Halifax, Nova Scotia, Canada"}],
- "bio": "Two to five plain sentences.", "status": "confirmed", "sources": ["demo-ship-1912"], "living": false,
+ "bio": "One to three plain sentences.", "status": "confirmed", "sources": ["demo-ship-1912"], "living": false,
  "events": [{"what": "sailed to Halifax", "date": "1912-04", "place": "Halifax, Nova Scotia, Canada"}]}
 ```
 
 - `father` and `mother` are ids, or `null` when not known. The parents need their own records.
 - `spouses`: write it on one of the two or on both, when a record says they were married. `date` and `place` may be empty. The site shows the parents of a child side by side in any case. A marriage with a date or a place needs a `spouse` row in the checks, and the build reminds you of one that has none.
 - `sources` needs at least one that is a record. Someone known only from memory, or from an online tree, is not on the tree yet.
-- `status`: `confirmed` (PROVEN), `open` (LIKELY, shown as uncertain, with the gap stated in the bio) or `compiled` (from a printed genealogy nobody has checked against records). When a parent link is only LIKELY, the parent and everyone above are `open`.
+- `status`: `confirmed` (PROVEN), `open` (LIKELY, shown as uncertain, with the gap stated in the bio) or `compiled` (from a printed genealogy or town history nobody has checked against records, a normal way to reach the old generations). When a parent link is only LIKELY, the parent and everyone above are `open`, or `compiled` when they come from a book.
 - `events` is optional: where they lived, worked, served or sailed. It feeds the map and the life events in the timeline.
+- `bio` is one to three plain sentences, about 30 words: work, offices held, moves, anything human. Nearly everyone who has died should have one. `docs/the-target.md` shows the style.
 - `nickname` is optional: what the family called them.
 
 **Someone living** has a name, family links and nothing else:
@@ -82,6 +83,8 @@ One row for each parent link between two people who have died, and one for the d
 - A link between someone living and a parent needs no row to go on the tree. With a PROVEN row it is shown as certain, and without one as resting on the family's word. In `read`, write only the name and the relationship of the living person.
 - `seen_as` is `image`, `index`, `snippet` or `notes-only`. `verdict` is `confirmed`, `corrected`, `not confirmed`, `wrong` or `not checked`. `guide/references/checker.md` explains them.
 - `grade_after` is `PROVEN` or `LIKELY`. PROVEN needs `confirmed` or `corrected`, an opened record and the words read in it. A link that came back `wrong`, or as a LEAD, is taken out of the tree and noted under "Rejected" in `research/`.
+- For a link that comes from a printed genealogy, the checker opens the page of the book. The row is `not confirmed` and `LIKELY`, `read` holds the words of the book, and the people above the join have the status `compiled`.
+- `owner_override` is optional and private. On a parent link graded `LIKELY` it lets both people be `confirmed`, while the verdict and the grade stay as the checker wrote them: `"owner_override": {"status": "confirmed", "by": "owner", "date": "2026-12-30", "basis": "why the owner is sure"}`. `date` and `basis` are needed. Only the owner of the tree can decide it, so never add one on your own, and the bio must say what the link rests on.
 - `checked_by` is `independent-agent` (a separate agent or a new chat that saw only the claims) or `fresh-pass` (the same agent in a second pass). Be honest about which.
 
 Write only what a check really found. A made-up row is worse than a missing one.
@@ -96,7 +99,22 @@ Write only what a check really found. A made-up row is worse than a missing one.
 
 ## 7. Artifacts
 
-Pictures of documents, and photographs.
+Pictures of records, newspaper clippings, book pages and photographs. **They are what the family looks at first.** Aim for one behind every proven parent link, and for anything else worth seeing. They come from any site or album. `guide/references/research-playbook.md`, section 6, says how to capture them.
+
+One command puts a picture on the tree:
+
+```
+python3 tools/add_picture.py ~/Downloads/shot.png --title "Passenger list of the Example Star, 1912" \
+  --from demo-ship-1912 --page "sheet 3" --people quillfeather-cornelius-1888 quillfeather-horatio-1891 \
+  --date 1912-04 --kind record --place halifax --caption "The two brothers are on lines 14 and 15." \
+  --look "The nearest relative: The last column names the father, Erasmus. That proves the link." \
+  --look "The brother: Horatio is on the next line with the same father." \
+  --transcription "The words, as written."
+```
+
+It turns the picture upright, drops hidden data such as the place a photo was taken, saves a jpg in `site/img/` and writes the entry in `data/artifacts.json`. `--from` is best as the id of a source, because then the picture is matched to the parent link it proves. It can also be a web address, or words such as "Family photograph, from Aunt May's album". Give `--look` two to four times. `--replace` puts a better picture in place of one with the same `--id`. It refuses the ids of living people.
+
+The entry it writes, which you can also edit by hand:
 
 ```json
 {"id": "a-ship-1912", "file": "img/demo-ship-1912.jpg", "title": "Passenger list of the Example Star, 1912", "date": "1912-04", "kind": "record",
@@ -104,20 +122,17 @@ Pictures of documents, and photographs.
  "caption": "One sentence.", "reading": [{"label": "The nearest relative", "text": "What to look at, and what it proves."}], "transcription": "The words, as written."}
 ```
 
-- The file is a jpg in `site/img/`. Small copies are made by the build.
-- `kind` is `record`, `newspaper`, `book page`, `photograph`, `portrait` or `postcard`.
-- `source` has the `id` of a source, or its own `title`, `url`, `author` and `licence`. For the family's own photograph, write "Family photograph" as the title.
-- Say where every picture comes from and credit the holder in its source. The owner of the tree decides which pictures go on it, and where the site is hosted.
-- Cover or crop out the names of living people, and use no photograph with someone living in it. Save phone photos through a tool that drops hidden data such as the place they were taken. This turns any picture into a clean jpg:
-
-```
-python3 -c "import sys; from PIL import Image, ImageOps; ImageOps.exif_transpose(Image.open(sys.argv[1])).convert('RGB').save(sys.argv[2], quality=90)" <from> site/img/<name>.jpg
-```
+- The file is in `site/img/`: jpg, png, webp, gif, bmp or tiff. Its size and the small copy are made by the build.
+- `kind` is `record`, `newspaper`, `book page`, `photograph`, `portrait`, `postcard` or `map`.
+- `caption` is one sentence. `reading` is the close reading: two to four labelled notes on what to look at and why it matters. `transcription` holds the words of the part shown.
+- `source` has the `id` of a source, or its own `title`, `url` and `author`. For the family's own photograph, write "Family photograph" as the title. If there is no note of where a picture came from, the build warns and goes on.
+- The owner of the tree decides which pictures go on it.
+- Two points are about people. Crop out or cover living people who are named on the page or shown, and use no photographs of children. No tool can see this for you, so look at each picture.
 
 ## 8. Stories and highlights
 
 ```json
-{"id": "s-1912-rain", "year": 1912, "date": "April 1912", "title": "Two brothers sail for Halifax", "text": "Three to six sentences.",
+{"id": "s-1912-rain", "year": 1912, "date": "April 1912", "title": "Two brothers sail for Halifax", "text": "Three to six sentences, about 90 words.",
  "people": ["quillfeather-cornelius-1888"], "artifact": "a-ship-1912", "place": "halifax", "sources": ["demo-ship-1912"]}
 ```
 
@@ -131,7 +146,7 @@ The hook is at most 70 characters. The tag is one of Mysteries, Journeys, War an
 
 ## 9. Summary
 
-One object: `title`, `intro`, `sections` (each with a `heading` and a list of `paragraphs`) and `notes` (each with `n`, `text` and `url`). A paragraph points to a note with its number in square brackets, like `[3]`. End with a section on what is still open.
+One object: `title`, `intro`, `sections` (each with a `heading` and a list of `paragraphs`) and `notes` (each with `n`, `text` and `url`). A paragraph points to a note with its number in square brackets, like `[3]`. Begin with a section called "How to read this", which says what confirmed, compiled and open mean. Then go line by line in plain prose, and end with what is still open.
 
 ## 10. Settings
 
@@ -143,15 +158,15 @@ One object: `title`, `intro`, `sections` (each with a `heading` and a list of `p
 | `centre` | The id of the person in the middle when the site opens |
 | `centre_called` | What the family calls them |
 | `owner` | Who keeps the tree, as relatives know them. It appears on the site |
-| `site_address` | Where the site is, once it is published |
-| `repository` | `owner/name` of the private repository on GitHub. Only for the maintainer's tools, never published |
-| `guide` | The page a relative's assistant should read. Empty until contributions are set up, and then "Add your side" appears on the site. See `docs/family-contributions.md` |
-| `share_form` | `netlify` sends "Share what you know" to the owner through Netlify. `copy`, for any other host, lets the relative copy the words and send them themselves |
+| `site_address` | Where the site is, if the tree is on a website. Otherwise empty |
+| `repository` | Empty. Only for families that share a private repository: its `owner/name`. Never published |
+| `guide` | The page a relative's assistant should read. Empty unless contributions are set up, and then "Add your side" appears on the site. See `docs/family-contributions.md` |
+| `share_form` | `copy`, for a new tree: the relative copies the words of "Share what you know" and sends them to the owner. `netlify` sends them through Netlify, for a site hosted there. In `family-tree.html` it is always `copy` |
 | `family_starts` | Starting couples for the Family view, as lists of ids. Empty means they are worked out |
 | `map` | `tiles` is the address of the map pictures, `credit` and `credit_url` the line shown on the map, `max_zoom` how far in it goes |
 | `demo` | `true` only for the invented family |
 
-**The map.** The background comes from OpenStreetMap's own servers while someone is looking at the Places view. There is nothing to prepare and no key. Those servers are run by volunteers: light family use is welcome, the credit line has to stay, and they can see the visitor's network address. To use another provider, put its address in `tiles`, with `{z}`, `{x}` and `{y}`, and its credit in `credit`. With `tiles` empty, the pins stand on a grid of latitude and longitude. The map has to be opened through a web address, such as the one `tools/preview.py` gives. If you open `index.html` as a file, OpenStreetMap may refuse.
+**The map.** The background comes from OpenStreetMap's own servers while someone is looking at the Places view. There is nothing to prepare and no key. Those servers are run by volunteers: light family use is welcome, the credit line has to stay, and they can see the visitor's network address. To use another provider, put its address in `tiles`, with `{z}`, `{x}` and `{y}`, and its credit in `credit`. With `tiles` empty, the pins stand on a grid of latitude and longitude. OpenStreetMap may refuse map pictures to a page that is opened as a file, such as `family-tree.html`. The pins then stand on a grid, and everything else works. On a website, or through `tools/preview.py`, the map shows.
 
 ## 11. The gates, and what to do when one stops you
 
@@ -163,7 +178,6 @@ One object: `title`, `intro`, `sections` (each with a `heading` and a list of `p
 | under-18 | Nobody has said that a living person is an adult | Add `"adult": true` if it is so. If not, leave them out |
 | maybe-living | No death on record, and nothing shows a birth more than 110 years ago | Find the death, use a date that shows their age, such as `bef 1900`, or mark them as living |
 | recent-death | Born in the last 110 years and shown as dead without a source and a check | Find and check a record of the death, or mark them as living |
-| picture | It has no source, or the file was saved for checking only | Say where it is from |
 | private | A field from a packet or from notes is about to become public | Move it to `research/` |
 | unchecked | A parent link has no row in `checks.json`, or the row does not support the grade | Have it checked |
 | first-name | The first name alone of someone living, beside a date, a place or another detail | Reword it. If it is about somebody else, see below |
@@ -173,14 +187,14 @@ One object: `title`, `intro`, `sections` (each with a `heading` and a list of `p
 | age | A parent was under 13 or over 75, or had died | Usually a wrong link. For a true exception, see below |
 | field, reference | A misspelled field, or an id that does not exist | Correct it |
 | warning | `merge.py` dropped or could not read something, or an id is used twice | Correct it |
-| counts | There are fewer people, sources, pictures or stories than in the last commit | Find what was lost. If it was on purpose, build with `--removal "the reason"` |
+| counts | There are fewer people, sources, pictures or stories than in the last build | Find what was lost. If it was on purpose, build with `--removal "the reason"` |
 
-A true fact that looks impossible, such as a father of 78, goes in `data/gates-allow.txt` with the record that proves it. So does a text that one of the last word rules stopped by mistake, with a line that says who it is really about. The first nine rules in the table, down to `unchecked`, have no exceptions, and a line for them in that file does nothing.
+A true fact that looks impossible, such as a father of 78, goes in `data/gates-allow.txt` with the record that proves it. So does a text that one of the last word rules stopped by mistake, with a line that says who it is really about. The line is the key that the failed gate printed, then ` # ` and the reason: `age berg-anna-1850 father # The baptism of 1850 gives his age as 78`. The first eight rules in the table, down to `unchecked`, have no exceptions, and a line for them in that file does nothing.
 
 **What the text rules can and cannot catch.** They read every text on the site for the names of people marked as living, also with other accents, capitals or hyphens, and for the names on the private list. They do not understand what they read. They cannot know about a living person who is neither on the tree nor on the list, a nickname nobody wrote down, a misspelled name, "his youngest daughter in Ohio", or a detail in the next sentence. They cannot read the words inside a picture. When a first name is shared with someone who has died, they only print a note. So put every name that must stay off on the private list, and read every new sentence and picture yourself before you publish.
 
 ## 12. Corrections as scripts
 
-You can correct any of these files directly, because Git keeps the old version. There is one other way, for changes that came in a packet from a relative. The converter writes them as a script, `tools/fixes1.py`, `tools/fixes2.py` and so on. The build runs these in order and they fill `data/overrides.json`, which is laid over the people files. So if editing a person has no effect, look for them there and change the script.
+You can correct any of these files directly, because the last save file keeps the old version. There is one other way, for changes that came in a packet from a relative. The converter writes them as a script, `tools/fixes1.py`, `tools/fixes2.py` and so on. The build runs these in order and they fill `data/overrides.json`, which is laid over the people files. So if editing a person has no effect, look for them there and change the script.
 
 End of data-format.md

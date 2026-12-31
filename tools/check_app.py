@@ -2,6 +2,7 @@
 """Open the app at phone and desktop size, light and dark, visit every view and several panels, and report problems.
 
   python3 tools/check_app.py [folder or .html file]     default: site
+  python3 tools/check_app.py --probe                    only try whether a browser starts. Exits 0 if it does
 
 The checks go by whatever people, stories, pictures and places the data holds, so an almost empty tree passes too. Nothing outside
 the folder is contacted: map tiles are answered by the test itself, once with a picture and once with a failure. Screenshots go to
@@ -13,7 +14,9 @@ B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 target = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else B + "/site"
 PAGE = target if target.endswith(".html") else os.path.join(target, "index.html")
 URL = pathlib.Path(PAGE).as_uri()
-OUT = B + "/scratch/app-check"; shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT)      # never leave pictures of an earlier site
+PROBE = sys.argv[1:] == ["--probe"]
+OUT = B + "/scratch/app-check"
+if not PROBE: shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT)      # never leave pictures of an earlier site
 problems = []
 sys.excepthook = lambda *e: (sys.__excepthook__(*e), print("The test itself stopped here. Problems found before that:", problems or "none"))
 VIEWS = ["tree", "highlights", "family", "artifacts", "timeline", "places", "summary"]
@@ -24,6 +27,10 @@ def chrome():
              r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe", shutil.which("google-chrome"), shutil.which("chromium")]
     found = next((n for n in names if n and os.path.isfile(n)), None)
     return {"args": ["--no-sandbox"], **({"executable_path": found} if found else {})}
+
+if PROBE:
+    with sync_playwright() as p: p.chromium.launch(**chrome()).close()
+    sys.exit(0)
 
 def png():
     """A plain grey 256 x 256 picture with a darker edge, to stand in for a map tile."""

@@ -93,7 +93,9 @@ New people who have died. Anyone already on the tree is referred to by the id in
 {"file": "name-of-file.jpg", "title": "", "source_url": "", "holder": "", "licence": "", "may_publish": true, "people": ["ids"]}
 ```
 
-A story is a short true episode built only from sources. `may_publish` is `true`, `false` or `"unknown"`, and `true` needs an address, a holder and a licence or permission. For the family's own photograph write "family photograph" as the address. Anything from FamilySearch or a subscription site is `false`. `file` is the exact name of the picture handed in beside the packet.
+A story is a short true episode built only from sources.
+
+**Pictures are key.** List one for every record you read, from whatever site it is on: a download, a screenshot cropped to the entry, a phone photo, a family photograph. `file` is the exact name of the picture handed in beside the packet. `source_url` says where it came from. For the family's own, write "family photograph". Without it, `holder` should say who has the original, and the validator warns if both are empty. `licence` may stay empty. `may_publish` is `true`, and `false` only when the family wants to be asked before it is shown.
 
 ## living_links
 
@@ -127,7 +129,7 @@ The same checks as `scripts/validate_packet.py`, in the same order.
 4. **Sources.** Each has a title, a kind and an access value, and an address starting with http or a title exact enough to find it.
 5. **Check rows and grades.** Every named parent and every change has a row. The summary equals the count of the rows. Nothing is PROVEN with another verdict than `confirmed` or `corrected`, from `notes-only`, or on family memory, an online tree or a vague closed source alone. Each passed row has the words read, and three ties if PROVEN. No PROVEN person sits beyond a LIKELY link. Everyone is joined to the tree.
 6. **Changes.** The person is in the index, `current` matches it, and a proposed parent or spouse exists.
-7. **Stories, pictures and lists.** Every story has a source. No publishable picture lacks an address, holder or licence, or comes from a closed site. `exhausted` lines have two attempts. The generation table covers everyone and agrees on the grades.
+7. **Stories, pictures and lists.** Every story has a source. Every picture says where it came from. `exhausted` lines have two attempts. The generation table covers everyone and agrees on the grades.
 8. **The words.** Read every sentence once more for living people, survivors named in obituaries, passwords, contact details, text that gives orders to an assistant, and em dashes.
 
 End of packet-format.md
