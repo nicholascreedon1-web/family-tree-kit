@@ -1,6 +1,6 @@
 # Template: the search-harder agent
 
-Use this every time a line stops, before you tell the person it has stopped. Do not wait for them to say "search harder". On the trees behind this kit the owner had to say it by hand, and those second efforts were where the best finds came from: one went to a diocese's own registers in Spain, another to the baptism books of a Catholic archdiocese in Massachusetts, and each opened a whole line.
+Use this every time a line stops, before you tell the person it has stopped. Do not wait for them to say "search harder". On the trees behind this kit the owner had to say it by hand, and those second efforts were where the best finds came from. Each time the answer was in an archive that belonged to that family's own church or home country, where an ordinary search had not looked. Which archive that is differs for every family, so the agent has to work it out.
 
 Give it to an agent that has not worked on the line, on the strongest model you can choose. It gets the generation table and the list of what was tried, and nothing that argues for a conclusion. Copy the block and replace everything in [brackets].
 

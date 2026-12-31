@@ -86,12 +86,12 @@ Every American state and Canadian province keeps its own births, marriages and d
 
 ## Church archives
 
-Church books often hold what the civil records lack, and they sit under the church body, where an ordinary search does not find them. Work out the denomination, the parish and the diocese, conference or synod, then look for that body's own archive.
+Church books often hold what the civil records lack: a baptism usually names both parents and the godparents, who tend to be relatives. They sit under the church body, where an ordinary search does not find them. Which archive matters depends entirely on the family, so work it out each time:
 
-- **Catholic Boston and eastern Massachusetts.** The Archdiocese of Boston's sacramental registers, 1789 to 1920, are at AmericanAncestors. A free guest account browses the page images parish by parish, and the name index is paid. A baptism names both parents, the mother by her own surname, and the godparents.
-- **Spain.** Many dioceses' parish registers are on FamilySearch as page images, found through its Catalog under the town and then the parish (for Asturias, the Diocese of Oviedo). A baptism there names the parents and all four grandparents with their home villages.
-- **Ireland.** The Catholic registers at `https://registers.nli.ie` are page images by parish, with no account.
-- **Anywhere.** Search for the diocese or church body by name with "archives" and "sacramental records" or "parish registers". Where they are not online, the archive usually answers a letter, which the person sends.
+1. What was the family's faith, and which parish or congregation served the place where they lived?
+2. Which body keeps that parish's old books: a diocese or archdiocese, a conference, a synod, a meeting, a national church archive?
+3. Search for that body by name with "archives" and "sacramental records" or "parish registers". The FamilySearch wiki page for the place says which registers exist, from which year, who holds them and whether they are online.
+4. Many are online as page images to browse parish by parish, sometimes on a genealogy site and sometimes on the church's own. Where they are not, the archive usually answers a letter, which the person sends.
 
 ## Burials
 

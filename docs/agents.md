@@ -46,7 +46,7 @@ This is the order that worked. Skip what does not apply, and repeat a wave when 
 
 **After waves 1 to 5, always a verify pass** (`docs/briefs/checker-task.md`). On the real trees about one claim in three was corrected or graded down. A mistake at the bottom wastes everything built on it, so do not start on a generation before the one below it is checked.
 
-**Before any line is reported as stopped, send the search-harder agent at it** (`docs/briefs/search-harder-task.md`). Do this yourself after every wave, for every line that stopped. The person should never have to say "search harder". On the real trees those second efforts found a diocese's registers in Spain and an archdiocese's baptism books in Massachusetts, and each opened a whole line.
+**Before any line is reported as stopped, send the search-harder agent at it** (`docs/briefs/search-harder-task.md`). Do this yourself after every wave, for every line that stopped. The person should never have to say "search harder". On the real trees those second efforts opened whole lines, each time in an archive particular to that family's church or home country.
 
 **After every wave,** put what survived on the tree. Proven goes in as confirmed, likely shows as uncertain, compiled shows as compiled, and leads stay in the notes. Build, show the person, tell them where each line stopped, and ask where to push next.
 
