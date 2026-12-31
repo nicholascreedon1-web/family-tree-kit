@@ -183,12 +183,16 @@ def main():
         rec = dict(s, id=sid, year=year, artifact=None, place=None, sources=cite(s["sources"]))
         stories.append({k: rec[k] for k in STORY})
     used = {s for r in people + stories for s in r["sources"]} | {s for v in sources_for.values() for s in v}
-    pictures = []
+    pictures, handed = [], []
     for m in p["images"]:
-        if m.get("may_publish") is True:
-            pictures.append({"id": f"{a.name}-{slug(m['title'], 5)}", "file": f"img/{a.name}-{slug(m['title'], 5)}.jpg", "title": m["title"], "date": "",
-                             "kind": "record", "source": {"id": "", "page": "", "url": m["source_url"]}, "people": m["people"], "place": None,
-                             "caption": "", "reading": [], "transcription": ""})
+        name = f"{a.name}-{slug(m['title'], 5)}"                # every picture comes along, whatever site it is from
+        if any(q["id"] == name for q in pictures):
+            name += f"-{len(pictures) + 1}"
+        source = {"id": "", "page": "", "title": m["holder"] or m["title"], "url": m["source_url"], "licence": m["licence"]}
+        pictures.append({"id": name, "file": f"img/{name}.jpg", "title": m["title"], "date": "",
+                         "kind": "record", "source": {k: v for k, v in source.items() if v or k in ("id", "page")}, "people": m["people"], "place": None,
+                         "caption": "", "reading": [], "transcription": ""})
+        handed.append(f"{m['file'] or '(no file name)'} becomes site/img/{name}.jpg" + (". The contributor marked it as not to be shown, so ask the owner" if m.get("may_publish") is False else ""))
     kept = [dict({k: s.get(k) for k in SOURCE}, id=ids[s["id"]]) for s in p["sources"]
             if ids[s["id"]] in used and ids[s["id"]] not in have.values()]
 
@@ -225,8 +229,9 @@ def main():
           f"region in places-{a.name}.json:")
     print("\n".join("  - " + q for q in lost) or "  none")
     if pictures:
-        print("\nPictures: fill in date, source id and page, caption, reading and transcription, turn the file into a jpg, cover other people's "
-              "names, then drop TODO- from the file name.")
+        print("\nPictures: fill in date, source id and page, caption, reading and transcription, turn the file into a jpg, cover the names of "
+              "living people, then drop TODO- from the file name. Or put each one in with python3 tools/add_picture.py instead.")
+        print("\n".join("  - " + x for x in handed))
     address = site_address(a.site)
     views = [swap.get(v["id"], v["id"]) for v in p["living_links"] if v["own_view"] == "yes"]
     for v in views:

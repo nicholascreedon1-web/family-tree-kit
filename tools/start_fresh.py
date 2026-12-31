@@ -4,7 +4,7 @@
   python3 tools/start_fresh.py --name "Full Name" --called "First name" --sex F --title "The ... family tree" [--owner "Name"]
 
 The person at the centre is a living adult, so only the name goes in. It removes the demo's people, sources, places, pictures and
-stories, the built site and its screenshots, and fills in family.config.json. It works once: when the demo is gone it refuses to run."""
+stories, the built site and its screenshots, and fills in family.config.json, with "Share what you know" set to copy the words, which works without any host. It works once: when the demo is gone it refuses to run."""
 import argparse, glob, json, os, re, shutil, sys, unicodedata
 import config
 B = config.B
@@ -34,6 +34,8 @@ def main():
         os.remove(f)
     for folder in ("site/img", "public", "scratch"):         # scratch/ holds screenshots of the demo
         shutil.rmtree(f"{B}/{folder}", ignore_errors=True)
+    if os.path.exists(B + "/family-tree.html"):              # the demo's
+        os.remove(B + "/family-tree.html")
     os.makedirs(B + "/site/img")
     open(B + "/site/img/.gitkeep", "w").close()
     blank = {"date": "", "place": ""}
@@ -44,8 +46,8 @@ def main():
     save("data/summary.json", {"title": a.title, "intro": "", "sections": [], "notes": []})
     called = a.called.strip() or a.name.split()[0]
     save("family.config.json", {k: v for k, v in dict(cfg, title=a.title, centre=pid, centre_called=called, owner=a.owner.strip() or called, site_address="",
-                                repository="", guide="", family_starts=[], demo=False).items()})
-    print(f"The demo is gone. {a.name} is at the centre, as {pid}. Next: python3 tools/build.py")
+                                repository="", guide="", share_form="copy", family_starts=[], demo=False).items()})
+    print(f"The demo is gone. {a.name} is at the centre, as {pid}. Next: python3 tools/build.py --publish, which writes family-tree.html")
 
 
 if __name__ == "__main__":

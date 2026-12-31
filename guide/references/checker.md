@@ -15,12 +15,13 @@ Every parent link between two people who have died, every link to someone living
 ## What you do with each claim
 
 1. **Open the record yourself** from the citation. If you did not open it in this pass, the verdict is `not checked`, however sure you feel. Say what would be needed.
-2. **Say how you saw it**: `image` (the original or a picture of it), `index` (a transcription), `snippet` (words in a search result) or `notes-only` (not opened). If your fetch tool gave you a summary of the page, that is a `snippet`. A screenshot or photograph of the record that the person sent you is an `image`. Words that the person typed or pasted from it are an `index`.
+2. **Say how you saw it**: `image` (the original or a picture of it), `index` (a transcription), `snippet` (words in a search result) or `notes-only` (not opened). If the claim comes with a saved picture of the record, read that picture: it counts as `image`. Check that the citation leads to the same page, where you can reach it. If your fetch tool gave you a summary of the page, that is a `snippet`. A screenshot or photograph of the record that the person sent you is an `image`. Words that the person typed or pasted from it are an `index`.
 3. **Copy the key words yourself** from the record and not from the claim: names as spelled, dates, ages, relationships, who gave the information.
 4. **Ask whether it is our person.** Look for at least three matching facts besides the name, and write them down.
 5. **Ask whether it says what is claimed.** A marriage intention is not a marriage. A lodger is not a son. A US census before 1880 does not state relationships, and a later one gives them to the head of the house only, so the wife may not be the children's mother.
 6. **Look for something that contradicts it.** One quick search: another person of the same name in the same place, other parents in another record, a death before the supposed marriage. Write down what you searched and the result.
-7. **Give a verdict.**
+7. **For a line from a printed genealogy or town history,** open the page of the book, and check above all that the person in the book is ours. Such a link is `not confirmed` and LIKELY, and shows as compiled.
+8. **Give a verdict.**
 
 | Verdict | Meaning | What happens |
 |---|---|---|

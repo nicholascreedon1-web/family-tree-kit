@@ -22,7 +22,7 @@ Someone has asked you to help them contribute to this family tree. These files a
 |---|---|
 | The tree | {{TITLE}}, {{SITE}} |
 | The owner | {{OWNER}} |
-| The repository, for handing in by pull request | {{REPOSITORY}} |
+| The repository, for handing in by pull request if you have access to it | {{REPOSITORY}} |
 
 **Read the full text, not a summary.** Every instruction file ends with a line such as "End of GUIDE.md", and `tree-index.tsv` ends with a line giving the number of people. If you cannot see that last line, you have only a part or a paraphrase. Fetch the raw link, read the file in pieces, download the repository, or ask the person to download the file and attach it. Until you have the whole index, do not say that anyone is missing from the tree.
 

@@ -428,6 +428,7 @@ const tree = (function () {
     const u = new URL(location.href); u.searchParams.set('me', me); u.hash = 'tree';
     copyText(u.href, linkBox, ok => { copied.textContent = ok ? 'Link copied' : 'Copy the link from the box'; clearTimeout(copyBtn.t); if (ok) copyBtn.t = setTimeout(() => { copied.textContent = ''; }, 2500); });
   } }, 'Copy link to this tree');
+  if (location.protocol === 'file:') copyBtn.hidden = true;   // opened as a file on someone's computer: the address would help nobody else. 'Change' still lets each relative put themselves at the centre
   const whose = h('div', { class: 'whose' }, h('div', { class: 'whoseline' }, who, change),
     h('div', { class: 'whoseacts' }, backSlot, copyBtn, C.guide && h('button', { type: 'button', class: 'textbtn addlink', onclick: () => openAdd() }, 'Add your side'), copied, linkBox));
   const none = h('div', { class: 'noanc', hidden: true });

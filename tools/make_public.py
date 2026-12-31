@@ -9,10 +9,15 @@ tools/build.py --publish runs both, the second only when the gates and the brows
 Search engines are asked to stay out, pictures become WebP at a sensible size, and files no longer needed are removed. Pictures
 that have not changed are left alone, so an unchanged build changes no file."""
 import html, io, json, os, re, shutil, sys
-from PIL import Image, ImageOps
 import config, stamps
+try:
+    from PIL import Image, ImageOps
+    Image.MAX_IMAGE_PIXELS = None
+except ImportError:
+    Image = None                                           # only needed when there are pictures
 ROOT = config.B
 SITE, PUBLIC, NEW, PENDING = ROOT + "/site", ROOT + "/public", ROOT + "/scratch/public-new", ROOT + "/scratch/public-stamps.json"
+PICTURE = r"\.(?:jpe?g|png|webp|gif|bmp|tiff?)"               # what may lie in site/img/. All of it is published as WebP
 LONG, TALL, QUALITY, THUMB = 1600, 2600, 72, 480           # full pictures: at most LONG wide and TALL high, so tall pages stay readable
 
 
@@ -39,15 +44,17 @@ def main():
         data = f.read()
     F = json.loads(data[data.index("{"):data.rindex("}") + 1])
     local = sorted({n for a in F["artifacts"] for n in (a["file"], a["thumb"])})
-    odd = [n for n in local if not re.search(r"\.jpe?g$", n, re.I)]
+    odd = [n for n in local if not re.search(PICTURE + "$", n, re.I)]
     if odd:
-        sys.exit("Not a jpg, convert it first: " + ", ".join(odd))
-    webname = lambda n: re.sub(r"\.jpe?g$", ".webp", n, flags=re.I)
+        sys.exit("Not a kind of picture this tool can read. Save it as jpg or png first: " + ", ".join(odd))
+    if local and not Image:
+        sys.exit("Pillow is missing, and the pictures need it. Run: python3 -m pip install pillow")
+    webname = lambda n: re.sub(PICTURE + "$", ".webp", n, flags=re.I)
     if len({webname(n) for n in local}) != len(local):
         sys.exit("Two pictures would get the same name")
     shutil.rmtree(NEW, ignore_errors=True)
     parts, pending = app_files(config.load()), {}
-    parts["data.js"] = re.sub(r'"(img/[^"]+?)\.jpe?g"', r'"\1.webp"', data, flags=re.I).encode()
+    parts["data.js"] = re.sub(rf'"(img/[^"]+?){PICTURE}"', r'"\1.webp"', data, flags=re.I).encode()
     def put(n, c):
         os.makedirs(os.path.dirname(f"{NEW}/{n}"), exist_ok=True)
         with open(f"{NEW}/{n}", "wb") as f:

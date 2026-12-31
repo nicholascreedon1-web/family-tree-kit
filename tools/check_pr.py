@@ -36,8 +36,6 @@ def look(files, root):
             packets.append(name)
         elif not PICTURE.fullmatch(m.group(2)):
             bad.append(f"{name}: only packet.json and pictures (jpg, png, webp, with plain letters in the name) may be handed in")
-        elif re.match(r"fs-|check-only", m.group(2), re.I):
-            bad.append(f"{name} was saved for checking only and may not be handed in")
         else:
             pictures.append(name)
     if len(folders) > 1:
@@ -55,19 +53,18 @@ def look(files, root):
         if r.returncode:
             bad.append(f"{name}: the validator found errors, listed below")
             continue
-        try:                                                    # the pictures handed in are the ones the packet says may be published
+        try:                                                    # the pictures handed in are the ones the packet lists
             with open(os.path.join(root, name), encoding="utf-8-sig") as f:
-                listed = {m["file"]: m.get("may_publish") for m in json.load(f)["images"]}
+                listed = {m["file"] for m in json.load(f)["images"]}
         except (ValueError, KeyError, TypeError):
             bad.append(f"{name}: should be plain JSON, without code fences around it")
             continue
         have = {os.path.basename(p) for p in pictures if os.path.dirname(p) == os.path.dirname(name)}
         for p in sorted(have):
-            if listed.get(p) is not True:
-                bad.append(f"{p} is handed in, but packet.json does not list it under images with may_publish true. List it or take it out.")
-        for p, may in listed.items():
-            if may is True and p not in have:
-                notes.append(f"images lists {p} as publishable, but the file is not in the folder")
+            if p not in listed:
+                bad.append(f"{p} is handed in, but packet.json does not list it under images. List it, so that it is known what it shows.")
+        for p in sorted(listed - have):
+            notes.append(f"images lists {p}, but the file is not in the folder")
     return bad, notes, report
 
 
