@@ -45,11 +45,12 @@ Where to look, and the search addresses and tricks that worked in the project th
 ## Census and other film on archive.org
 
 - Search archive.org for the census year, state and county, or for "soundex 1920 Ohio". Population schedules 1790 to 1930 and the 1880, 1900 and 1920 name indexes are there.
-- One page: `https://archive.org/download/<item-id>/page/n<number>_w1600.jpg`
+- One page: `https://archive.org/download/<item-id>/page/n<number>_w1600.jpg`. If that address fails, use the enlarged piece below with `pct:0,0,100,100`.
+- A reel covers a county, in order of town. The town is written at the top of each page, so jump ahead in steps of 20 or 50 images until the town appears, then read page by page. Where a Soundex index exists (1880, 1900, 1920) it gives the sheet number.
 - An enlarged piece, as percentages of the page: `https://iiif.archive.org/iiif/<item-id>$<number>/pct:x,y,w,h/1270,/0/default.jpg`
 - Find a reel by the census year, state and county, for example "12th census of population 1900 Ohio". Note the item id of each one you use in the shared brief.
 - The full text of a book: `https://archive.org/stream/<item-id>/<item-id>_djvu.txt`. If the file has another name, `https://archive.org/metadata/<item-id>` lists them.
-- One page of a book, to look at and to save: `https://archive.org/details/<item-id>/page/<n>/mode/1up`
+- One page of a book, to look at and to save: `https://archive.org/details/<item-id>/page/<n>/mode/1up`. Here `<n>` is the printed page number. The image number in the other two addresses counts every scan from the cover, so it runs a few pages ahead.
 - Printed genealogies and town histories: search archive.org for the surname and "genealogy", or the town and "history". These are the way into the old lines.
 - The name indexes are filed by Soundex code, which is the first letter and three digits for the consonants that follow. Lindqvist is L532 and Quillfeather is Q413.
 
@@ -82,6 +83,15 @@ Every American state and Canadian province keeps its own births, marriages and d
 - Irish civil and church records, `https://www.irishgenealogy.ie`. The 1901 and 1911 censuses, `https://nationalarchives.ie`. Catholic registers as page images, `https://registers.nli.ie`.
 - PARES, `https://pares.cultura.gob.es`, including its migration portal.
 - Steve Morse's one-step pages, `https://stevemorse.org`, search the ship lists better than the ship sites do. The lists name the last residence and the nearest relative left behind.
+
+## Church archives
+
+Church books often hold what the civil records lack, and they sit under the church body, where an ordinary search does not find them. Work out the denomination, the parish and the diocese, conference or synod, then look for that body's own archive.
+
+- **Catholic Boston and eastern Massachusetts.** The Archdiocese of Boston's sacramental registers, 1789 to 1920, are at AmericanAncestors. A free guest account browses the page images parish by parish, and the name index is paid. A baptism names both parents, the mother by her own surname, and the godparents.
+- **Spain.** Many dioceses' parish registers are on FamilySearch as page images, found through its Catalog under the town and then the parish (for Asturias, the Diocese of Oviedo). A baptism there names the parents and all four grandparents with their home villages.
+- **Ireland.** The Catholic registers at `https://registers.nli.ie` are page images by parish, with no account.
+- **Anywhere.** Search for the diocese or church body by name with "archives" and "sacramental records" or "parish registers". Where they are not online, the archive usually answers a letter, which the person sends.
 
 ## Burials
 

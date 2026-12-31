@@ -4,7 +4,7 @@ Aim: the names, the rough dates and places, and the leads that only the family h
 
 ## First, the shape of the tree
 
-1. Whose tree is this? Who should be in the middle, and what do people call them? It has to be a living adult who is happy to be named.
+1. Whose tree is this? Who should be in the middle, and what do people call them? It is usually a living adult who is happy to be named. It can also be someone who has died, such as a late parent, and then `start_fresh.py --died` sets them up.
 2. What were their parents called, with their mother's name before she married?
 3. The same for all four grandparents. These are the four lines.
 4. What should the site be called? Suggest a title, and let them choose.

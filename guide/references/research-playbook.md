@@ -37,7 +37,7 @@ When you think a line is finished, work through this ladder and write one entry 
 7. **The same record somewhere else,** or the page images when the index finds nothing.
 8. **A person.** Something only a relative, an archive or an account can supply.
 
-**One fresh-eyes attempt.** Then give the line a second attempt by someone who has not worked on it: a new helper, on the strongest model your tool lets you choose, or the next sitting if you have none. Give it the generation table and the list of what was tried, and ask only: "What has not been tried?"
+**One fresh-eyes attempt, every time, without being asked.** Then give the line a second attempt by someone who has not worked on it (`docs/briefs/search-harder-task.md` is the message to send): a new helper, on the strongest model your tool lets you choose, or the next sitting if you have none. Give it the generation table and the list of what was tried, and ask only: "What has not been tried?"
 
 **When to stop.** After two full attempts with nothing new, the line is `exhausted`. If the next step needs a person or a reply, it is `waiting`. Running out of allowance is a pause and not a stop: write `paused` and the next rung. In every case name the record that would settle it.
 
@@ -81,7 +81,7 @@ The build enforces all of this except the honesty of the check rows: it marks th
 Stronger and weaker evidence, roughly in order:
 
 1. An original record made at the time by someone who knew: a register entry, a certificate, a will naming children.
-2. A record made later from memory: a death certificate's parents, a census age, an obituary.
+2. A record made later from memory: a death certificate's parents, a census age, an obituary. A memoir or autobiography by someone who knew the people belongs here too, when it states the relationship outright.
 3. A transcription or index of either. Good for finding, weaker for proof. Say so.
 4. A printed family or town history. Often right, sometimes copied from one another.
 5. Family memory and other people's online trees. Leads only, even when many trees agree, because they copy each other.
@@ -120,7 +120,7 @@ Pictures are at the heart of this. **The aim is a picture of the record behind e
 
 **Save it while you are reading it.** Going back for it later costs twice as much.
 
-1. **Get the picture.** Download the image if the site offers it, or take a screenshot through your browser tool with the entry zoomed in. If you can do neither, ask the person for a screenshot, with the exact link and what to have in view.
+1. **Get the picture.** Download the image if the site offers it, or take a screenshot through your browser tool with the entry zoomed in. Most browser tools save the screenshot as a file and give its path in the result. Copy that file into `research/pictures/` and crop it to the entry with Pillow. If you can do neither, ask the person for a screenshot, with the exact link and what to have in view.
 2. **Crop to the entry,** with the column headings or the page number if they fit, and large enough to read. Keep the whole page as well when the household or the neighbours matter.
 3. **Name it so that it can be found,** for example `lindqvist-anna-1867-baptism.jpg`.
 4. **Write down where it came from:** the site or the archive, the collection, the page or image number, and the address. For the family's own, write "family photograph".
@@ -128,7 +128,7 @@ Pictures are at the heart of this. **The aim is a picture of the record behind e
 
 The best ones go on the tree, each with a line on what to look at. In a packet, list them all under `images`.
 
-Two points are about people and not about sources. Crop out or cover living people who are named on the page, and use no photographs of children.
+Two points are about people and not about sources. Crop out or cover living people who are named on the page, and use no photographs of children who may be living. An old photograph of an ancestor as a child is welcome.
 
 ## 7. The researcher's notes, and what the checker gets
 
