@@ -11,11 +11,6 @@ lists the child or the parent. What it prints can name living people, so it is f
 import argparse, collections, glob, json, os, sys
 B = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CAP = 20
-YARDSTICK = "the tree this kit was made from, after about ten days of sittings"
-# Only numbers, to show what is possible. No tree has to reach them.
-REFERENCE = {"people": 391, "ancestors": 325, "generations": 16, "confirmed": 132, "open": 135, "compiled": 124, "sources": 370, "places": 134, "pictures": 127,
-             "stories": 93, "featured": 36, "people_with_picture": 177, "people_with_biography": 386,
-             "pictures_by_kind": {"record": 38, "newspaper": 38, "book page": 38, "photograph": 9, "postcard": 4}, "pictures_read_and_transcribed": 120}
 SIDES = (("father", "father", "Father's father"), ("father", "mother", "Father's mother"), ("mother", "father", "Mother's father"), ("mother", "mother", "Mother's mother"))
 
 
@@ -50,12 +45,15 @@ def score(F, rows):
     pictured = {i for a in pics for i in a["people"]}
     status = collections.Counter(p["status"] for p in F["people"])
     totals = {"people": len(P), "living": len(P) - len(dead), "ancestors": len(line) - 1, "generations": max(line.values()),
-              **{k: status[k] for k in ("confirmed", "open", "compiled")}, "sources": len(S), "places": len(F["places"]), "pictures": len(pics),
+              **{k: status[k] for k in ("confirmed", "open", "compiled", "told")}, "sources": len(S), "places": len(F["places"]), "pictures": len(pics),
               "pictures_by_kind": dict(collections.Counter(a.get("kind") or "other" for a in pics).most_common()),
               "stories": len(stories), "featured": sum(1 for s in stories if s.get("feature"))}
     lines = []
+    fits = lambda i, side: P[i].get("sex") == {"father": "M", "mother": "F"}[side]
     for a, b, label in SIDES:
         parent = P[F["root"]][a]
+        if parent and not fits(parent, a) or parent and P[parent][b] and not fits(P[parent][b], b):      # a slot can hold any parent
+            label = f"{P[parent]['name']}'s side, " + ("first parent" if b == "father" else "second parent")
         top = P[parent][b] if parent else None
         if not top:
             lines.append({"line": label, "grandparent": None, "generations": 2 if parent else 1, "people": 0, "stops": [], "nearest_gap": end(parent or F["root"], 2 if parent else 1)})
@@ -86,8 +84,7 @@ def score(F, rows):
                          "no_transcription": ids(a for a in pics if not str(a.get("transcription") or "").strip()),
                          "read_and_transcribed": sum(1 for a in pics if a.get("reading") and str(a.get("transcription") or "").strip())},
             "writing": {"no_biography": ids(p for p in dead if not p["bio"].strip()), "people_with_biography": sum(1 for p in F["people"] if p["bio"].strip()),
-                        "stories_without_picture": ids(s for s in stories if not s.get("artifact"))},
-            "yardstick": {"what": YARDSTICK + ". Not a pass mark", **REFERENCE}}
+                        "stories_without_picture": ids(s for s in stories if not s.get("artifact"))}}
 
 
 def some(names):
@@ -99,16 +96,35 @@ def lack(e):
     return f"{who} (generation {e['generation']}), " + ("both parents missing" if len(e["missing"]) == 2 else f"{e['missing'][0]} missing" if e["missing"] else "both parents known")
 
 
+def helps(r):
+    """What would help most, the nearest gap first. Nothing here is a mark to reach."""
+    t, p, w = r["totals"], r["pictures"], r["writing"]
+    gaps = {}
+    for g in r["grandparent_lines"]:
+        if g["nearest_gap"] and g["nearest_gap"]["missing"]:
+            gaps.setdefault(g["nearest_gap"]["id"], g["nearest_gap"])
+    out = [f"the parents of {e['name']}" if len(e["missing"]) == 2 else f"the other parent of {e['name']}" for e in sorted(gaps.values(), key=lambda e: e["generation"])[:2]]
+    n = len(p["proven_links_without_picture"])
+    out += ["a record for the person told by the family" if t["told"] == 1 else f"records for the {t['told']} people told by the family"] if t["told"] else []
+    out += [f"a picture of the record behind {n} proven parent {'link' if n == 1 else 'links'}"] if n else []
+    n = len(w["no_biography"])
+    out += [f"a biography for {n} {'person' if n == 1 else 'people'}"] if n else []
+    for k, what in (("no_reading", "a close reading"), ("no_transcription", "a transcription")):
+        if p[k]:
+            out.append(f"{what} for {len(p[k])} {'picture' if len(p[k]) == 1 else 'pictures'}")
+    return out
+
+
 def full(r):
-    t, y, p, w = r["totals"], REFERENCE, r["pictures"], r["writing"]
-    out = [f"HOW FAR THE TREE HAS COME: {r['title']}, centred on {r['centre']}", "",
-           f"In brackets: {YARDSTICK}. It shows what is possible. It is not a pass mark.", "", "Totals"]
+    t, p, w = r["totals"], r["pictures"], r["writing"]
+    out = [f"HOW FAR THE TREE HAS COME: {r['title']}, centred on {r['centre']}", "", "Totals"]
     for label, k in (("People", "people"), ("Direct ancestors", "ancestors"), ("Generations on the deepest line, the centre person being 1", "generations"), ("Confirmed", "confirmed"),
-                     ("Open, shown as uncertain", "open"), ("Compiled, from printed genealogies", "compiled"), ("Sources", "sources"), ("Places on the map", "places"),
+                     ("Open, shown as uncertain", "open"), ("Compiled, from printed genealogies and lineage books", "compiled"), ("Told by the family, no record yet", "told"), ("Sources", "sources"), ("Places on the map", "places"),
                      ("Pictures", "pictures"), ("Stories", "stories"), ("Stories featured as highlights", "featured")):
-        out.append(f"  {label}: {t[k]} ({y[k]})")
+        if k != "told" or t[k]:
+            out.append(f"  {label}: {t[k]}")
     kinds = lambda d: ", ".join(f"{n} {k}" for k, n in d.items()) or "none yet"
-    out += [f"  Pictures by kind: {kinds(t['pictures_by_kind'])} ({kinds(y['pictures_by_kind'])})", "", "The four grandparent lines"]
+    out += [f"  Pictures by kind: {kinds(t['pictures_by_kind'])}", "", "How far back from each grandparent of the centre person"]
     for g in r["grandparent_lines"]:
         if not g["grandparent"]:
             out.append(f"  {g['line']}: not on the tree yet. Start from {g['nearest_gap']['name']}")
@@ -119,8 +135,8 @@ def full(r):
         if g["nearest_gap"] and g["nearest_gap"]["id"] not in [e["id"] for e in g["stops"][:3]]:
             out.append(f"    Nearest gap: {lack(g['nearest_gap'])}")
     out += ["", "Pictures", f"  Proven parent links with a picture of the record behind them: {p['proven_links_with_picture']} of {p['proven_links']}",
-            f"  People with at least one picture: {p['people_with_picture']} of {t['people']} ({y['people_with_picture']} of {y['people']})",
-            f"  With both a close reading and a transcription: {p['read_and_transcribed']} of {t['pictures']} ({y['pictures_read_and_transcribed']} of {y['pictures']})"]
+            f"  People with at least one picture: {p['people_with_picture']} of {t['people']}",
+            f"  With both a close reading and a transcription: {p['read_and_transcribed']} of {t['pictures']}"]
     for label, k in (("No close reading", "no_reading"), ("No transcription", "no_transcription")):
         if p[k]:
             out.append(f"  {label}, {len(p[k])}: {some(p[k])}")
@@ -130,22 +146,22 @@ def full(r):
         out += [f"    {b['child_name']}, {b['link']} {b['parent_name']}. Look in: {'; '.join(b['sources']) or 'no source named'}" for b in bare[:CAP]]
         if len(bare) > CAP:
             out.append(f"    and {len(bare) - CAP} more")
-    out += ["", "Writing", f"  People with a biography: {w['people_with_biography']} of {t['people']} ({y['people_with_biography']} of {y['people']}). Living people have none on purpose"]
+    out += ["", "Writing", f"  People with a biography: {w['people_with_biography']} of {t['people']}. Living people have none on purpose"]
     for label, k in (("People who have died and have no biography", "no_biography"), ("Stories with no picture", "stories_without_picture")):
         out.append(f"  {label}: {len(w[k])}" + (f": {some(w[k])}" if w[k] else ""))
+    out += ["", "What would help most", *("  " + x[0].upper() + x[1:] for x in helps(r))]
     return "\n".join(out)
 
 
 def short(r):
-    t, y, p, w = r["totals"], REFERENCE, r["pictures"], r["writing"]
+    t = r["totals"]
     reach = ", ".join(f"{(g['grandparent'] or g['line'] + ' (not known yet)')} {g['generations']}" for g in r["grandparent_lines"])
+    told = f", {t['told']} told by the family" if t["told"] else ""
     return "\n".join([
-        f"How far the tree has come (in brackets, {YARDSTICK}, not a pass mark):",
-        f"  {t['people']} people ({y['people']}), {t['ancestors']} direct ancestors ({y['ancestors']}), {t['generations']} generations ({y['generations']}), {t['sources']} sources ({y['sources']}), "
-        f"{t['pictures']} pictures ({y['pictures']}), {t['stories']} stories ({y['stories']})",
-        f"  {t['confirmed']} confirmed, {t['open']} open, {t['compiled']} compiled. Generation reached by each grandparent line: {reach}",
-        f"  To do: {len(p['proven_links_without_picture'])} of {p['proven_links']} proven parent links have no picture of the record, {len(p['no_reading'])} pictures have no close reading, "
-        f"{len(p['no_transcription'])} no transcription, {len(w['no_biography'])} people no biography, {len(w['stories_without_picture'])} stories no picture",
+        "How far the tree has come:",
+        f"  {t['people']} people, {t['ancestors']} direct ancestors, {t['generations']} generations, {t['sources']} sources, {t['pictures']} pictures, {t['stories']} stories",
+        f"  {t['confirmed']} confirmed, {t['open']} open, {t['compiled']} compiled{told}. Generation reached from each grandparent: {reach}",
+        "  What would help most: " + ("; ".join(helps(r)[:4]) or "nothing stands out"),
         "  All of it, with names: python3 tools/scorecard.py"])
 
 

@@ -76,7 +76,11 @@ Take refused items out of your copy, set grades and wording to what the second c
 | new places | You write `data/places-<name>.json` with id, name, lat, lon and region. |
 | everything else | Stays in the packet. |
 
+Anything painful or unexpected in a packet (enslavement, an unexpected parent, a crime) is held back and told to the owner first, who decides whether and how it is shown.
+
 Take in every picture that is worth seeing, whatever site it came from. If the note of where it came from is missing, ask or work it out. Before one goes in, open it and read it for living people's names, and cover those.
+
+Other names, kinds of parent and further parents come in `notes_for_maintainer`. Add them by hand, in the fields that `docs/data-format.md` describes.
 
 Keep credit in `data/packets/credits.md`. Never put `contributed_by` or anything like it on a record. Name a contributor on the site only if the form's credit box or the pull request says so.
 
@@ -86,12 +90,12 @@ Keep credit in `data/packets/credits.md`. Never put `contributed_by` or anything
 
 One command runs every step in the right order and stops at the first failure: `python3 tools/build.py`. New fixes scripts are found by themselves.
 
-Its gates stop the build when a living person's record holds more than a name and family links, when anyone under 18 is present, when somebody who may be living is not marked so, when a parent link has no check row, when a private field is about to become public, when `merge.py` prints a warning nobody has accepted, when records are lost, and when a reference is broken or an age is impossible. Then the browser test must end with "Problems: 0".
+Its gates stop the build when a living person's record holds more than a name and family links, when a living person is not marked as an adult, when somebody who may be living is not marked so, when a parent link has no check row, when a private field is about to become public, when `merge.py` prints a warning nobody has accepted, when records are lost, and when a reference is broken or an age is impossible. Then the browser test must end with "Problems: 0".
 
 What no script can judge is left to you:
 
 - The counts of people, sources and stories went up by exactly what you added.
-- Nobody living is named in a new bio, story, caption or transcription.
+- Nobody living is named in a new bio, story, caption or transcription. The word checks read English only, so read every text in another language or script yourself.
 - Nothing is there that `data/decisions.md` leaves off, or that the check found wrong.
 - Every person who changed compared with the last version is accounted for, not only those added.
 

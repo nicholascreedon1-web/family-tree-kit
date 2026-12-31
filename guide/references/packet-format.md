@@ -42,7 +42,7 @@ There is one row in `claims` for each parent link, each marriage that a line han
 
 - **about**, **link**, **to**: `link` is `father`, `mother` or `spouse` (with the other person's id in `to`), `death`, `fact`, or `change`. For a change, `about` is `change 1` for the first entry in `changes`, and so on.
 - **seen_as**: `image`, `index`, `snippet` or `notes-only`. `notes-only` can only be `not checked`. If the best sighting is `index` or `snippet`, the bio says so.
-- **grade_after**: `PROVEN`, `LIKELY` or `LEAD`, and empty when the verdict is `wrong`. PROVEN needs the verdict `confirmed` or `corrected` and at least one source that is not family memory, an online tree, or a closed source described too vaguely to find.
+- **grade_after**: `PROVEN`, `LIKELY` or `LEAD`, and empty when the verdict is `wrong`. PROVEN needs the verdict `confirmed` or `corrected` and at least one source that is not family memory, an online tree, DNA, or a closed source described too vaguely to find.
 - **summary** is counted from the rows and always reads like this: `6 claims: 2 confirmed, 2 corrected, 1 not confirmed, 1 wrong, 0 not checked`.
 
 ## people
@@ -60,7 +60,9 @@ New people who have died. Anyone already on the tree is referred to by the id in
  "death_evidence": [], "possible_match": "", "match_note": ""}
 ```
 
-- **id**: lower case, `surname-given-birthyear`, with `u` for an unknown year. A year that is only "about" is written as it is, without "abt". A married woman goes under her birth surname when it is known. When it is not, use her married name, and say so in the bio. Once an id is on the tree it never changes, even if the name or the year turns out to be different. The year in it is only a label.
+- **id**: lower case Latin letters, `surname-given-birthyear`, with `u` for an unknown year. A year that is only "about" is written as it is, without "abt". Use the family name they were born with, if they had one and it is known, and otherwise whatever names tell the person apart. Never make up a surname. Once an id is on the tree it never changes, even if the name or the year turns out to be different. The year in it is only a label.
+- **name**: as the family says it, in any script. **sex**: `M`, `F` or empty.
+- **father**, **mother**: two slots, and either may hold any parent. A packet has no fields for other names, for the kind of parent, for further parents or for the status `told`. Put those in `notes_for_maintainer`, and the owner's assistant adds them.
 - **dates**: `1850-03-02`, `1850-03` or `1850`, with `abt`, `bef`, `aft` or `bapt` in front if needed, or `abt 1841 to 1846`. Use `bapt` when the record is a baptism. Leave empty when unknown, and never guess.
 - **grade**: how sure it is that this person belongs on this tree. PROVEN needs an unbroken chain of PROVEN links back to someone already there. If a person is solid but a parent link of theirs is LIKELY, the doubt sits on the parent, and the bio states it.
 - **death_evidence**: sources for the death. Required for anyone who counts as living without it, together with a `death` row in the check. Family memory is not enough.
@@ -84,7 +86,7 @@ New people who have died. Anyone already on the tree is referred to by the id in
  "quote": "a few key words as written"}
 ```
 
-`kind` is `record`, `census`, `newspaper`, `book`, `web`, `tree` (someone's online tree) or `family` (what the family tells). A certificate, funeral card, obituary or gravestone photograph that the family owns is a `record` or a `newspaper`, and not `family`. `access` is `open`, `free-account`, `paid` or `offline`. The title must be exact enough to find the record again without your session.
+`kind` is `record`, `census`, `newspaper`, `book`, `web`, `testimony` (a witness's statement, a victims' list, a memorial book, a funeral programme), `lineage` (a clan or lineage book, or a community's register of a line), `tree` (someone's online tree), `dna` or `family` (what the family tells, even in print). The last three never prove a link. Quote records in their own language, with a translation. A certificate, funeral card, obituary or gravestone photograph that the family owns is a `record` or a `newspaper`, and not `family`. `access` is `open`, `free-account`, `paid` or `offline`. The title must be exact enough to find the record again without your session.
 
 ## stories and images
 
@@ -105,7 +107,7 @@ Living adults who link the contributor to the tree, and the contributor. A link 
 {"id": "surname-given", "name": "Name only", "sex": "F", "father": "id or empty", "mother": "id or empty", "adult": "yes", "own_view": "yes"}
 ```
 
-`adult` is always `yes`, and anyone under 18 is left out. If you can see that the person is on the tree already, use the id they have there. `father` and `mother` may be ids from the index, from `people`, or from another entry here. `own_view` is `yes` for a contributor who will be the centre of their own view.
+`adult` is always `yes`, and anyone living who is under 18 is left out. If you can see that the person is on the tree already, use the id they have there. `father` and `mother` may be ids from the index, from `people`, or from another entry here. `own_view` is `yes` for a contributor who will be the centre of their own view.
 
 ## The other lists
 
@@ -124,12 +126,12 @@ Living adults who link the contributor to the tree, and the contributor. A link 
 The same checks as `scripts/validate_packet.py`, in the same order.
 
 1. **The file.** Valid JSON, `packet_version` 2, every top-level key present, real dates. `mode` is `none` only with no people and no changes, and any other mode has check rows. Anchors are in the index, or the note and `living_links` explain why there are none.
-2. **People.** Every id is unique, in the right pattern and not in the index. Search the index for each surname and given name within three years of the birth, and resolve or note each match. Every id mentioned anywhere exists. Each person has a name, a grade and a source. Nobody is their own parent or ancestor, no father is recorded as female or mother as male. Anyone with no parents has a `line_ends` entry.
+2. **People.** Every id is unique, in the right pattern and not in the index. Search the index for each surname and given name within three years of the birth, and resolve or note each match. Every id mentioned anywhere exists. Each person has a name, a grade and a source. Nobody is their own parent or ancestor. Anyone with no parents has a `line_ends` entry.
 3. **Dates and living people.** Nobody dies before being born. No parent is under 13, no mother over 58, no father over 85, no child is born after the mother's death or more than a year after the father's. Everyone who counts as living without proof has a death date, `death_evidence` from a record and a `death` row. `living_links` holds adults, by name, with no other detail. `family_knowledge` has `died` as `yes`.
 4. **Sources.** Each has a title, a kind and an access value, and an address starting with http or a title exact enough to find it.
-5. **Check rows and grades.** Every named parent and every change has a row. The summary equals the count of the rows. Nothing is PROVEN with another verdict than `confirmed` or `corrected`, from `notes-only`, or on family memory, an online tree or a vague closed source alone. Each passed row has the words read, and three ties if PROVEN. No PROVEN person sits beyond a LIKELY link. Everyone is joined to the tree.
+5. **Check rows and grades.** Every named parent and every change has a row. The summary equals the count of the rows. Nothing is PROVEN with another verdict than `confirmed` or `corrected`, from `notes-only`, or on family memory, an online tree, DNA or a vague closed source alone. Each passed row has the words read, and three ties if PROVEN. No PROVEN person sits beyond a LIKELY link. Everyone is joined to the tree.
 6. **Changes.** The person is in the index, `current` matches it, and a proposed parent or spouse exists.
 7. **Stories, pictures and lists.** Every story has a source. Every picture says where it came from. `exhausted` lines have two attempts. The generation table covers everyone and agrees on the grades.
-8. **The words.** Read every sentence once more for living people, survivors named in obituaries, passwords, contact details, text that gives orders to an assistant, and em dashes.
+8. **The words.** Read every sentence once more, above all in languages other than English, which the word checks cannot read, for living people, survivors named in death notices, passwords, contact details, text that gives orders to an assistant, and em dashes.
 
 End of packet-format.md

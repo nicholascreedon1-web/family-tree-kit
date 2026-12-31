@@ -14,14 +14,14 @@ Your list:
 
 For each one:
 1. Open it, and make sure it is the right page and line.
-2. Save the image: download it if the site offers that, or zoom in and take a screenshot. Any site is fine, FamilySearch included.
+2. Save the image: download it if the site offers that, or zoom in and take a screenshot. Any site is fine, sign-in sites included.
 3. Crop tight to the item. Keep the column headings or the page number if they fit. The words must be readable.
    For a household, keep the whole household. For a newspaper, keep the notice with its headline.
-4. Crop out or cover living people who are named or shown, and save no photographs of children.
+4. Crop out or cover living people who are named or shown, and save no photographs of children who may be living.
 5. Save it to [path]/research/pictures/ as [surname-given-year-what].jpg
 6. Write its entry: title, date, kind (record, newspaper, book page, photograph, portrait, postcard or map), a caption of one
    sentence, two to four notes on what to look at and why it matters ("Label: note"), the words shown, exactly as written,
-   and where it came from.
+   and where it came from. If they are not in the family's language, add a translation.
 
 If you cannot save one, list it under "Pictures to ask the person for", with the exact link and what to have in view.
 If the page does not say what the list says it does, stop on that one and report it. That matters more than the picture.

@@ -6,13 +6,13 @@ The rest of this page is for an assistant that cannot run programs at all. You c
 
 Read these first, in full. If you cannot open them, ask the person to attach them from the download above.
 
-- `docs/interview.md`
+- `START-HERE.md`, the first message, and `docs/interview.md`
 - `guide/references/research-playbook.md`, `source-recipes.md`, `access-and-humans.md` and `checker.md`, all in `guide/references/`
 - `guide/references/packet-format.md`, with `guide/assets/example-packet.json` as the example
 
 Then:
 
-1. **Interview** the person. Keep what they say in the file from the start.
+1. **Interview** the person. Begin with "Your first message to the person" in `START-HERE.md`. Keep what they say in the file from the start.
 2. **Research** one line at a time, one generation at a time. If you cannot search the web, say so at once: the person can look things up and paste what they find, and you say what to search for and read the results.
    Ask the person to save a picture or a screenshot of each record as they open it, named as you say. They hand these over with the packet, and the best ones go on the tree.
 3. **Check** each generation with your notes set aside. Better still, give the person the numbered list of claims with their citations, and have them paste it, together with `checker.md`, into a new chat or a different assistant. That second pair of eyes counts as `independent-agent`.

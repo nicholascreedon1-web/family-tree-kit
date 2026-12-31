@@ -16,8 +16,9 @@ The existing claim with its sources, and the proposed claim with its sources. No
 4. **Rule by these standards.**
    - An original record beats a transcription, and a record made at the time beats one made from memory.
    - Two independent records beat one. Two copies of the same source are one.
-   - Family memory and online trees never overturn a record.
-   - A change of parent needs evidence at least as strong as what it replaces, and an explanation of why the old evidence was wrong or about someone else. Without that explanation, the old parent is not replaced.
+   - Family memory, DNA matches and online trees never overturn a record.
+   - Two records may both be right about different relationships: a birth parent and a legal one. Say which each proves, and whether someone could have had reason to state it falsely.
+- A change of parent needs evidence at least as strong as what it replaces, and an explanation of why the old evidence was wrong or about someone else. Without that explanation, the old parent is not replaced.
    - If you cannot reach the deciding records on either side, the existing fact stays and the proposal is logged as open.
 
 ## The ruling

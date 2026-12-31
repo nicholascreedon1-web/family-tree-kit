@@ -87,19 +87,33 @@ const shortYears = p => years(p).replace(' to ', '\u2013').replace(/about /g, 'c
 const when = (d, place) => [fmt(d), place].filter(Boolean).join(', ');
 /* "born 3 Apr 1747", but "baptized 10 Nov 1613" rather than "born baptized 10 Nov 1613" */
 const happened = (verb, d) => { const t = fmt(d); return !t ? verb : t.startsWith('baptized') && verb === 'born' ? t : verb + ' ' + t; };
-const surname = p => { const w = p.name.replace(/\s*\(.*\)/, '').replace(/,?\s+(Sr|Jr|I+)\.?$/, '').split(/\s+/); return w[w.length - 1]; };
+const UNSPACED = /[\u0e00-\u0eff\u1000-\u109f\u1780-\u17ff\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff\uac00-\ud7af]/;     // scripts that write a name without a space
+const surname = p => { if (p.family_name) return p.family_name; const w = p.name.replace(/\s*\(.*\)/, '').replace(/,?\s+(Sr|Jr|I+)\.?$/, '').split(/\s+/); return w[w.length - 1]; };
 
 /* A line is named after the family the grandparent was born into: her father's surname, or a birth name in brackets. */
 function lineName(id, all) {
-  const born = i => { const p = P.get(i), m = p.name.match(/\((?:n[eé]e\s+|born\s+)?([^)]+)\)/i); return p.father && p.sex === 'F' ? surname(P.get(p.father)) : m && p.sex === 'F' ? m[1].split(/\s+/).pop() : surname(p); };
+  const born = i => { const p = P.get(i); if (p.family_name) return p.family_name; const m = p.name.match(/\((?:n[eé]e\s+|born\s+)?([^)]+)\)/i); return p.father && p.sex === 'F' ? surname(P.get(p.father)) : m && p.sex === 'F' ? m[1].split(/\s+/).pop() : surname(p); };
   const s = born(id);
-  return all.filter(i => born(i) === s).length > 1 ? P.get(id).name.split(/\s+/)[0] + ' ' + s : s;
+  return all.filter(i => born(i) === s).length > 1 ? (P.get(id).family_name ? firstName(P.get(id)) : P.get(id).name.split(/\s+/)[0]) + ' ' + s : s;
 }
 
 /* ---------- Family links ---------- */
 const kidsOf = new Map(), spousesOf = new Map();
 const push = (m, k, v) => { if (!m.has(k)) m.set(k, []); m.get(k).push(v); };
-for (const p of F.people) for (const s of [p.father, p.mother]) if (s) push(kidsOf, s, p.id);
+/* The two slots can hold any two parents. Others, such as a birth mother beside two adoptive parents, are in other_parents. */
+const SIDES = ['father', 'mother'], FITS = { father: 'M', mother: 'F' };
+const otherParents = p => (p.other_parents || []).filter(o => P.has(o.id));
+const allParents = p => [p.father, p.mother, ...otherParents(p).map(o => o.id)].filter(x => P.has(x));
+const kindOf = (p, id) => (SIDES.some(s => p[s] === id) ? (p.parent_kinds || {})[SIDES.find(s => p[s] === id)] : (otherParents(p).find(o => o.id === id) || {}).kind) || 'birth';
+const ofKind = (kind, word) => ({ step: 'step' + word, 'on paper': word + ' on paper', unknown: word + ', kind not known' }[kind] || kind + ' ' + word);
+/* "father" and "mother" are only said when the person in the slot is one. For an empty slot, the other one decides. */
+function slotWord(p, side) {
+  const id = p[side], other = P.get(p[side === 'father' ? 'mother' : 'father']);
+  if (P.has(id)) return P.get(id).sex === FITS[side] ? side : 'parent';
+  return !other || other.sex === FITS[side === 'father' ? 'mother' : 'father'] ? side : 'parent';
+}
+const cap = s => s[0].toUpperCase() + s.slice(1);
+for (const p of F.people) for (const s of allParents(p)) push(kidsOf, s, p.id);
 function addSpouse(a, b, date, place) {
   const list = spousesOf.get(a) || spousesOf.set(a, []).get(a);
   const had = list.find(x => x.id === b);
@@ -108,20 +122,25 @@ function addSpouse(a, b, date, place) {
 }
 for (const p of F.people) for (const s of p.spouses) if (P.has(s.id)) { addSpouse(p.id, s.id, s.date, s.place); addSpouse(s.id, p.id, s.date, s.place); }
 /* Parents of a child are shown as a couple, except living parents: a marriage is never assumed for them. */
-for (const p of F.people) if (p.father && p.mother && P.has(p.father) && P.has(p.mother) && !P.get(p.father).living && !P.get(p.mother).living) { addSpouse(p.father, p.mother); addSpouse(p.mother, p.father); }
+for (const p of F.people) if (p.father && p.mother && (kindOf(p, p.father) === kindOf(p, p.mother) || [kindOf(p, p.father), kindOf(p, p.mother)].includes('step')) && P.has(p.father) && P.has(p.mother) && !P.get(p.father).living && !P.get(p.mother).living) { addSpouse(p.father, p.mother); addSpouse(p.mother, p.father); }
 
 /* Brothers and sisters: everyone who shares a father or a mother. "how" says so when only one parent is shared. */
 const byBirth = ids => ids.slice().sort((a, b) => sortKey(P.get(a).born.date) - sortKey(P.get(b).born.date));
 function siblings(id) {
-  const p = P.get(id), ids = new Set([...(kidsOf.get(p.father) || []), ...(kidsOf.get(p.mother) || [])]);
+  const p = P.get(id), ids = new Set(allParents(p).flatMap(i => kidsOf.get(i) || []));
   ids.delete(id);
   return byBirth([...ids]).map(i => {
-    const q = P.get(i), dad = p.father && p.father === q.father, mum = p.mother && p.mother === q.mother;
+    const q = P.get(i), both = SIDES.filter(s => p[s] && [q.father, q.mother].includes(p[s]));
     let how = '';
-    if (!(dad && mum)) {
-      const [x, y, side, other] = dad ? [p.mother, q.mother, 'father', 'mother'] : [p.father, q.father, 'mother', 'father'];
-      if (x && y) how = `half-${sexed(q, 'brother', 'sister', 'sibling')}, same ${side}`;
-      else if (x || y) how = `same ${side}, ${other} not recorded`;   // half or full: the records do not say
+    if (both.length === 1) {
+      const side = both[0], other = side === 'father' ? 'mother' : 'father', x = p[other], y = [q.father, q.mother].find(k => k && k !== p[side]);
+      const birth = [p, q].every(c => kindOf(c, p[side]) === 'birth');
+      if (x && y && birth) how = `half-${sexed(q, 'brother', 'sister', 'sibling')}, same ${slotWord(p, side)}`;
+      else if (x && y) how = `same ${slotWord(p, side)}`;
+      else if (x || y) how = `same ${slotWord(p, side)}, ${slotWord(x ? q : p, other)} not recorded`;   // half or full: the records do not say
+    } else if (!both.length) {
+      const s = allParents(p).find(k => allParents(q).includes(k)), k = kindOf(p, s);
+      how = `same ${k === kindOf(q, s) ? ofKind(k, parentWord(s)) : parentWord(s)}`;
     }
     return { id: i, how };
   });
@@ -151,7 +170,7 @@ let me = P.has(wanted) ? wanted : HOME;
 let centreUp = upDist(me);
 const onCentre = [];                       // parts of the page to redraw when the centre changes
 const called = p => p.nickname || (p.id === HOME && C.centre_called) || firstName(p);
-const fullCalled = p => (p.id === HOME && C.centre_called ? p.name.replace(/^\S+/, C.centre_called) : p.name);
+const fullCalled = p => (p.family_name && p.id === HOME && C.centre_called ? (UNSPACED.test(p.name) || p.name.includes(C.centre_called) ? p.name : p.name.replace(firstName(p), C.centre_called)) : p.id === HOME && C.centre_called ? p.name.replace(/^\S+/, C.centre_called) : p.name);
 const hasParents = id => [P.get(id).father, P.get(id).mother].some(x => P.has(x));
 function syncAddress() {                   // keep ?me= in the address, through every change of view
   const u = new URL(location.href), had = u.searchParams.get('me');
@@ -168,6 +187,7 @@ function setCentre(id) {
 if (P.has(wanted)) { store.set('me', me); syncAddress(); }
 const ord = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
 const sexed = (p, m, f, x) => (p.sex === 'F' ? f : p.sex === 'M' ? m : x);
+const parentWord = id => sexed(P.get(id), 'father', 'mother', 'parent');
 const greats = n => (n < 1 ? '' : n === 1 ? 'great-' : ord(n) + ' great-');
 function bloodRelation(id) {              // what id is to the centre person, or null when they share no ancestor
   const p = P.get(id);
@@ -180,8 +200,8 @@ function bloodRelation(id) {              // what id is to the centre person, or
   const { a: up, b: down } = best;
   if (!up) return down === 1 ? sexed(p, 'son', 'daughter', 'child') : greats(down - 2) + sexed(p, 'grandson', 'granddaughter', 'grandchild');
   if (up === 1 && down === 1) {
-    const c = P.get(me), differ = k => c[k] && p[k] && c[k] !== p[k];
-    return (differ('father') || differ('mother') ? 'half-' : '') + sexed(p, 'brother', 'sister', 'sibling');
+    const c = P.get(me), slots = q => [q.father, q.mother].filter(Boolean), same = slots(c).filter(k => slots(p).includes(k));
+    return (same.length === 1 && slots(c).length === 2 && slots(p).length === 2 && [c, p].every(q => kindOf(q, same[0]) === 'birth') ? 'half-' : '') + sexed(p, 'brother', 'sister', 'sibling');
   }
   if (down === 1) return greats(up - 2) + sexed(p, 'uncle', 'aunt', 'aunt or uncle');
   if (up === 1) return greats(down - 2) + sexed(p, 'nephew', 'niece', 'niece or nephew');
@@ -193,6 +213,7 @@ function relation(id) {
   const whose = called(P.get(me)) + "'s ";
   const b = bloodRelation(id);
   if (b) return whose + b;
+  for (const k of centreUp.keys()) if (otherParents(P.get(k)).some(o => o.id === id)) return `${cap(ofKind(kindOf(P.get(k), id), parentWord(id)))} of ${called(P.get(k))}`;
   const married = (spousesOf.get(id) || []).map(s => s.id), word = sexed(P.get(id), 'Husband', 'Wife', 'Spouse');
   if (married.includes(me)) return `${word} of ${called(P.get(me))}`;
   for (const s of married) { const r = bloodRelation(s); if (r) return `${word} of ${whose}${r}`; }
@@ -322,9 +343,10 @@ function closePanel() {
 const openPerson = (id, replace) => openPanel({ type: 'person', id }, replace);
 const openPlace = (id, replace) => openPanel({ type: 'place', id }, replace);
 
-const STATUS = { confirmed: ['Confirmed', 'From the family, or an obituary, will or vital record.'], compiled: ['Compiled', 'From a printed genealogy, a town history or a compiled family history website.'], open: ['Uncertain', 'Likely but not proven, or the sources disagree.'] };
+const STATUS = { confirmed: ['Confirmed', 'From the family, or an obituary, will or vital record.'], compiled: ['Compiled', 'From a printed genealogy, a town history or a compiled family history website.'], told: ['Told by the family', 'The family names this person. No record has been found yet.'], open: ['Uncertain', 'Likely but not proven, or the sources disagree.'] };
 /* A link to or from someone living that no checked record states yet. The build works out "told" from data/checks.json. */
-const toldLink = (child, parent) => { const p = P.get(child); return (p.told || []).some(side => p[side] === parent); };
+const toldLink = (child, parent) => { const p = P.get(child); return (p.told || []).some(x => x === parent || p[x] === parent); };
+const isTold = id => P.get(id).status === 'told';
 const TOLD = "on the family's word";
 const section = (title, ...kids) => h('section', {}, h('h3', {}, title), kids);
 const personRow = (id, note) => h('li', {}, h('button', { type: 'button', onclick: () => openPerson(id) }, h('b', {}, P.get(id).name), h('small', {}, note || years(P.get(id)))));
@@ -334,37 +356,42 @@ function sourceItem(s) {
   const text = [r.author || o.author, r.title || o.title, r.year && !String(r.title).includes(r.year) ? r.year : '', page && 'page ' + String(page).replace(/^p(age|p?\.)?\s*/i, ''), licence && 'licence ' + String(licence).replace(/\s*\(https?:[^)]*\)/, '')].filter(Boolean).join(', ');
   return h('li', {}, link((typeof s === 'object' && s.url) || r.url, text || id));
 }
-const firstName = p => p.name.replace(/^((Dr|Capt|Rev|Mrs|Mr|Sir)\.?\s+)+/, '').split(/\s+/)[0];
+const firstName = p => (p.family_name && (UNSPACED.test(p.name) ? p.name : p.name.split(/\s+/).filter(w => !p.family_name.split(/\s+/).includes(w))[0])) || p.name.replace(/^((Dr|Capt|Rev|Mrs|Mr|Sir)\.?\s+)+/, '').split(/\s+/)[0];
 function personBody(p) {
   const st = STATUS[p.status], kids = byBirth(kidsOf.get(p.id) || []);
-  const sibs = siblings(p.id), up = [p.father, p.mother].filter(Boolean), sibNote = up.length > 0 && [p.id, ...sibs.map(s => s.id)].some(recent) && (livingNote(sibs.map(s => s.id)) || 'Living relatives are not shown.');
+  const sibs = siblings(p.id), up = [p.father, p.mother].filter(Boolean), more = otherParents(p), sibNote = up.length > 0 && [p.id, ...sibs.map(s => s.id)].some(recent) && (livingNote(sibs.map(s => s.id)) || 'Living relatives are not shown.');
   const sp = spousesOf.get(p.id) || [], arts = artsOf.get(p.id) || [], pls = placesOf.get(p.id) || [];
   const stories = F.stories.filter(s => (s.people || []).includes(p.id));
   const line = centreUp.has(p.id) && p.id !== me ? lineToCentre(p.id) : null;
   const rel = relation(p.id);
   const born = !p.living && when(p.born.date, p.born.place), died = !p.living && when(p.died.date, p.died.place);
   const yrs = years(p);
+  const kindNote = (child, parent, word) => { const k = kindOf(child, parent); return (k !== 'birth' || !SIDES.some(s => child[s] === parent)) && ofKind(k, word); };
+  const parentNote = (i, note) => { const parts = [kindNote(p, i, parentWord(i)), toldLink(p.id, i) && TOLD, isTold(i) && 'told by the family', note].filter(Boolean); return parts.length > 0 && [years(P.get(i)), ...parts].filter(Boolean).join(', '); };
+  const empty = side => h('li', {}, h('span', { class: 'static' }, cap(slotWord(p, side)) + (p.living ? ' not recorded here' : ' not found yet')));
   return [
     h('div', {}, rel && h('p', { class: 'rel' }, rel), h('h2', {}, p.name),
       h('div', { class: 'headrow' }, yrs && h('span', { class: 'muted' }, yrs), p.living ? null : h('span', { class: 'pill ' + p.status, title: st[1] }, st[0]))),
     p.bio && !p.living && h('p', {}, p.bio),
-    p.status === 'open' && h('p', { class: 'muted' }, st[1]),
+    ['open', 'told'].includes(p.status) && h('p', { class: 'muted' }, st[1]),
+    (p.other_names || []).length > 0 && section('Other names', h('ul', { class: 'rows' }, p.other_names.map(o => h('li', {}, h('span', { class: 'static' }, h('b', {}, o.name), h('small', {}, [o.kind, o.seen].filter(Boolean).join(', '))))))),
     (born || died) && h('dl', { class: 'facts' }, born && [h('dt', {}, 'Born'), h('dd', {}, born)], died && [h('dt', {}, 'Died'), h('dd', {}, died)]),
     h('div', { class: 'chips' },
       p.id !== me && hasParents(p.id) && h('button', { type: 'button', class: 'btn primary seetree', onclick: () => { closePanel(); hideViewer(); go('tree'); setCentre(p.id); } }, `See ${called(p)}'s tree`),
-      up.length > 0 && h('button', { type: 'button', class: 'btn', onclick: () => family.open(up, p.id) }, 'View family'),
+      (up.length > 0 || more.length > 0) && h('button', { type: 'button', class: 'btn', onclick: () => family.open(up.length ? up : [more[0].id], p.id) }, 'View family'),
       kids.length > 0 && h('button', { type: 'button', class: 'btn', onclick: () => family.open([p.id], p.id) }, 'Show descendants')),
-    (up.length > 0 || !p.living) && section('Parents', h('ul', { class: 'rows' },
-      p.father ? personRow(p.father, toldLink(p.id, p.father) && [years(P.get(p.father)), TOLD].filter(Boolean).join(', ')) : h('li', {}, h('span', { class: 'static' }, p.living ? 'Father not recorded here' : 'Father not found yet')),
-      p.mother ? personRow(p.mother, toldLink(p.id, p.mother) && [years(P.get(p.mother)), TOLD].filter(Boolean).join(', ')) : h('li', {}, h('span', { class: 'static' }, p.living ? 'Mother not recorded here' : 'Mother not found yet')),
-      up.some(i => toldLink(p.id, i) && !P.get(i).living) && h('li', {}, h('span', { class: 'static toldnote' }, 'No record of this link has been checked yet, so it is shown as uncertain.')))),
+    (up.length > 0 || more.length > 0 || !p.living) && section('Parents', h('ul', { class: 'rows' },
+      p.father ? personRow(p.father, parentNote(p.father)) : empty('father'),
+      p.mother ? personRow(p.mother, parentNote(p.mother)) : empty('mother'),
+      more.map(o => personRow(o.id, parentNote(o.id, o.note))),
+      allParents(p).some(i => toldLink(p.id, i) && !P.get(i).living) && h('li', {}, h('span', { class: 'static toldnote' }, 'No record of this link has been checked yet, so it is shown as uncertain.')))),
     (sibs.length > 0 || sibNote) && section('Brothers and sisters', sibs.length > 0 && h('ul', { class: 'rows' }, sibs.map(s => personRow(s.id, [years(P.get(s.id)), s.how].filter(Boolean).join(', ')))),
       sibNote && h('p', { class: 'muted quiet' }, sibNote)),
     sp.length > 0 && section(sp.length > 1 ? 'Spouses' : 'Spouse', h('ul', { class: 'rows' }, sp.map(s => {
       const m = anyLiving(p.id, s.id) ? '' : when(s.date, s.place);
       return personRow(s.id, m ? 'married ' + m : years(P.get(s.id)));
     }))),
-    kids.length > 0 && section('Children', h('ul', { class: 'rows' }, kids.map(k => personRow(k, toldLink(k, p.id) && [years(P.get(k)), TOLD].filter(Boolean).join(', '))))),
+    kids.length > 0 && section('Children', h('ul', { class: 'rows' }, kids.map(k => { const parts = [kindNote(P.get(k), p.id, 'child'), toldLink(k, p.id) && TOLD].filter(Boolean); return personRow(k, parts.length > 0 && [years(P.get(k)), ...parts].filter(Boolean).join(', ')); }))),
     line && line.length > 2 && h('details', {}, h('summary', {}, `The line down to ${called(P.get(me))} (${line.length - 1} steps)`),
       h('ol', { class: 'linepath' }, line.map((i, n) => h('li', {}, h('button', { type: 'button', onclick: () => openPerson(i) }, h('i', {}, n || ''), P.get(i).name))))),
     arts.length > 0 && section('Artifacts', h('div', { class: 'thumbs' }, arts.map(a => h('button', { type: 'button', onclick: () => openArtifact(a.id) },
@@ -464,12 +491,12 @@ const tree = (function () {
   }
 
   /* Build the slots. Unknown parents become "gap" slots, so missing people show as empty wedges. */
-  function build(id, gen, path, line, childName, max, unsure) {
-    const n = { id, gen, path, line, childName, unsure, kids: [] };
+  function build(id, gen, path, line, childName, max, unsure, word) {
+    const n = { id, gen, path, line, childName, unsure, word, kids: [] };
     if (gen < max && (id || gen < 2)) {
       const p = P.get(id) || {}, name = id ? p.name : null;
       ['father', 'mother'].forEach((side, i) => n.kids.push(build(p[side] || null, gen + 1, path + 'fm'[i],
-        gen === 0 ? (i ? 3 : 1) : gen === 1 ? line + i : line, name, max, !!id && !!p[side] && toldLink(id, p[side]) && !P.get(p[side]).living)));
+        gen === 0 ? (i ? 3 : 1) : gen === 1 ? line + i : line, name, max, !!id && !!p[side] && toldLink(id, p[side]) && !P.get(p[side]).living, cap(slotWord(p, side)))));
     }
     n.w = Math.max(id ? 1 : .4, n.kids.reduce((s, c) => s + c.w, 0));
     return n;
@@ -543,7 +570,7 @@ const tree = (function () {
     ext = [d3.extent(xs), d3.extent(ys)];
     const arc = d3.arc().innerRadius(d => d.r0).outerRadius(d => (d.gen ? d.r1 : R0 - 3)).startAngle(d => (d.gen ? d.a0 : 0)).endAngle(d => (d.gen ? d.a1 : 2 * Math.PI));
     const sibText = id => { const n = siblings(id).length; return n > 1 ? n + ' brothers and sisters' : n ? '1 brother or sister' : ''; };
-    const info = d => (d.id ? [P.get(d.id).name, [years(P.get(d.id)), sibText(d.id), d.unsure && 'link ' + TOLD].filter(Boolean).join(', ')] : [d.childName ? `${d.path.endsWith('f') ? 'Father' : 'Mother'} of ${d.childName}` : 'Unknown', 'not found yet']);
+    const info = d => (d.id ? [P.get(d.id).name, [years(P.get(d.id)), sibText(d.id), isTold(d.id) && 'told by the family', d.unsure && 'link ' + TOLD].filter(Boolean).join(', ')] : [d.childName ? `${d.word} of ${d.childName}` : 'Unknown', 'not found yet']);
     gw.selectAll('path').data(nodes, d => d.path).join('path')
       .attr('d', arc).attr('class', d => 'w ' + (!d.gen ? 'rootc' : d.id ? 'l' + (d.gen > 1 ? d.line : 0) : 'gap'))
       .attr('fill-opacity', d => (d.id && d.gen > 1 ? (d.gen % 2 ? .82 : 1) : null))
@@ -553,7 +580,7 @@ const tree = (function () {
       .on('pointerleave', e => { if (e.pointerType === 'mouse') hideTip(); })
       .on('click', (e, d) => { if (e.pointerType === 'mouse' && d.id) hideTip(); else showTip(e.clientX, e.clientY, ...info(d), 1600); if (d.id) openPerson(d.id, true); })
       .on('keydown', keys);
-    gd.selectAll('path').data(nodes.filter(d => d.id && d.gen && (P.get(d.id).status === 'open' || d.unsure)), d => d.path).join('path').attr('class', 'dash')
+    gd.selectAll('path').data(nodes.filter(d => d.id && d.gen && (['open', 'told'].includes(P.get(d.id).status) || d.unsure)), d => d.path).join('path').attr('class', 'dash')
       .attr('d', d3.arc().innerRadius(d => d.r0 + 3).outerRadius(d => d.r1 - 3).startAngle(d => d.a0).endAngle(d => d.a1));
     const labs = nodes.filter(n => n.id).map(n => Object.assign({ n }, label(n) || { fs: 0 })).filter(l => l.fs);
     gl.selectAll('text').data(labs, d => d.n.path).join('text').attr('class', d => 'lab' + (d.n.gen ? '' : ' rootl')).attr('font-size', d => d.fs)
@@ -564,8 +591,9 @@ const tree = (function () {
         if (d.yrs) t.append('tspan').attr('class', 'y').attr('x', 0).attr('y', (rows / 2 - .5) * d.fs).attr('font-size', d.fs * .86).text(d.yrs);
       });
     const gp = nodes.filter(n => n.gen === 2);
+    const marked = nodes.filter(n => n.id && n.gen), told = marked.some(n => isTold(n.id)), dashed = !told ? 'Uncertain' : marked.some(n => P.get(n.id).status === 'open' || n.unsure) ? 'Uncertain, or told by the family' : 'Told by the family';
     legend.replaceChildren(...gp.filter(n => n.id).map(n => h('span', {}, h('i', { class: 'l' + n.line }), lineName(n.id, gp.map(x => x.id).filter(Boolean)) + ' line')),
-      h('span', {}, h('i', { class: 'g' }), 'Not found yet'), ...(gd.node().childNodes.length ? [h('span', {}, h('i', { class: 'o' }), 'Uncertain')] : []));
+      h('span', {}, h('i', { class: 'g' }), 'Not found yet'), ...(gd.node().childNodes.length ? [h('span', {}, h('i', { class: 'o' }), dashed)] : []));
     drawSibs(); labelsByZoom(); mark(); drawn = true;
   }
   function keys(e, d) {
@@ -639,7 +667,7 @@ const family = (function () {
   let root = ((store.get('famfor') || HOME) === me ? store.get('famroot') || '' : '').split('+').filter(Boolean), sel = null, focus = null, all = false, units = [], ext = [0, 0], drawn = false;
   const flips = new Map();                 // branches opened or closed by hand, by path
   if (!good(root)) root = startDefault();
-  const first = id => P.get(id).name.split(/\s+/)[0];
+  const first = id => (P.get(id).family_name ? firstName(P.get(id)) : P.get(id).name.split(/\s+/)[0]);
   const nameOf = ids => ids.map(i => P.get(i).name).join(' and ');
   const pick = h('select', { 'aria-label': 'Start the family chart from', onchange: e => {
     const v = e.target.value;
@@ -669,15 +697,21 @@ const family = (function () {
     return u;
   }
   function childNote(id, a, mates) {       // only needed when the card before it does not make the parents plain
-    const p = P.get(id), par = [p.father, p.mother].filter(Boolean), one = [a, ...mates].find(i => par.includes(i)), other = par.find(i => i !== one);
+    const p = P.get(id), extra = otherParents(p).filter(o => ![a, ...mates].includes(o.id)).map(o => `${ofKind(o.kind || 'birth', parentWord(o.id))}: ${P.get(o.id).name}`);
+    const named = [a, ...mates].filter(i => allParents(p).includes(i) && (kindOf(p, i) !== 'birth' || otherParents(p).some(o => o.id === i)));
+    const as = [...new Set(named.map(i => ofKind(kindOf(p, i), 'child')))].map(k => `${k} of ${named.filter(i => ofKind(kindOf(p, i), 'child') === k).map(first).join(' and ')}`);
+    return [...(as.length ? as : [plainNote(p, a, mates)]), ...extra].filter(Boolean).join(', ');
+  }
+  function plainNote(p, a, mates) {
+    const par = [p.father, p.mother].filter(Boolean), one = [a, ...mates].find(i => par.includes(i)), other = par.find(i => i !== one);
     if (other && mates.includes(other)) return mates.length > 1 ? `${sexed(p, 'son', 'daughter', 'child')} with ${P.get(other).name}` : '';
     if (other) return `${first(one)}'s ${sexed(p, 'son', 'daughter', 'child')} with ${P.get(other).name}`;
-    return mates.length ? `${first(one)}'s ${sexed(p, 'son', 'daughter', 'child')}, ${p.father ? 'mother' : 'father'} not recorded` : '';
+    return mates.length ? `${first(one)}'s ${sexed(p, 'son', 'daughter', 'child')}, ${slotWord(p, p.father ? 'mother' : 'father')} not recorded` : '';
   }
   function person(id, cls, note, lead) {
     const p = P.get(id);
     return h('button', { type: 'button', 'data-id': id, class: [cls, centreUp.has(id) && 'dir'].filter(Boolean).join(' '), onclick: () => openPerson(id, true) },
-      lead && h('small', {}, lead), h('b', {}, p.name), h('small', {}, years(p)), note && h('small', {}, note));
+      lead && h('small', {}, lead), h('b', {}, p.name), h('small', {}, [years(p), isTold(id) && 'told by the family'].filter(Boolean).join(', ')), note && h('small', {}, note));
   }
   const flat = (u, out) => { out.push(u); u.kids.forEach(k => flat(k, out)); return out; };
   const span = u => { u.ks = u.kids.reduce((s, k) => s + span(k), 0) + GAP * Math.max(0, u.kids.length - 1); return (u.span = Math.max(u.h, u.ks)); };
@@ -1078,12 +1112,14 @@ const choosePerson = (function () {
   const input = h('input', { class: 'field', type: 'search', placeholder: 'Search people by name', 'aria-label': 'Search people by name', autocomplete: 'off' }), list = h('ul', { class: 'rows' });
   let back = null, only = () => true, then = null;
   const close = () => { search.hidden = true; if (back) back.focus(); };
-  const plain = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const LETTERS = { ł: 'l', ß: 'ss', ø: 'o', đ: 'd', ð: 'd', þ: 'th', æ: 'ae', œ: 'oe', ı: 'i' };     // letters that do not come apart into a plain one and an accent
+  const names = p => [p.name, ...(p.other_names || []).map(o => o.name)];
+  const plain = s => s.toLowerCase().replace(/[łßøđðþæœı]/g, c => LETTERS[c]).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   function draw() {
     const q = plain(input.value).split(/\s+/).filter(Boolean);
-    const hits = F.people.filter(p => only(p.id)).filter(p => { const t = plain(p.name + ' ' + years(p)); return q.every(w => t.includes(w)); })
+    const hits = F.people.filter(p => only(p.id)).filter(p => { const t = plain(names(p).join(' ') + ' ' + years(p)); return q.every(w => t.includes(w)); })
       .sort((a, b) => ((centreUp.get(a.id) || { n: 99 }).n - (centreUp.get(b.id) || { n: 99 }).n) || a.name.localeCompare(b.name));
-    list.replaceChildren(...hits.map(p => h('li', {}, h('button', { type: 'button', 'data-id': p.id, onclick: () => { search.hidden = true; if (then) then(p.id); else openPerson(p.id, true); } }, h('b', {}, p.name), h('small', {}, years(p))))),
+    list.replaceChildren(...hits.map(p => h('li', {}, h('button', { type: 'button', 'data-id': p.id, onclick: () => { search.hidden = true; if (then) then(p.id); else openPerson(p.id, true); } }, h('b', {}, p.name), h('small', {}, [years(p), q.length > 0 && (p.other_names || []).map(o => o.name).filter(n => q.some(w => plain(n).includes(w) && !plain(p.name).includes(w))).map(n => 'also ' + n)[0]].filter(Boolean).join(', '))))),
       ...(hits.length ? [] : [h('li', {}, h('span', { class: 'static' }, 'No one by that name yet.'))]));
     list.scrollTop = 0;
   }

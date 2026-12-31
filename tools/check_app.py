@@ -239,13 +239,23 @@ def run(br, tag, dark, tiles=True, **kw):
         shot("place"); pg.keyboard.press("Escape"); pg.click(".mapbar .btn"); shot("all-places")
         pg.locator("#panel .rows button").first.click(); pg.wait_for_timeout(200); pg.keyboard.press("Escape")
     # a link that rests on the family's word is said to do so, and drawn as uncertain when it leads to someone who has died
-    for x in pg.evaluate("""FAMILY.people.flatMap(p => (p.told || []).map(s => ({ kid: p.id, parent: p[s], dead: !FAMILY.people.find(q => q.id === p[s]).living })))""")[:6]:
+    for x in pg.evaluate("""FAMILY.people.flatMap(p => (p.told || []).map(s => ({ kid: p.id, parent: p[s] || s, dead: !FAMILY.people.find(q => q.id === (p[s] || s)).living })))""")[:6]:
         person(x["kid"]); t = pg.inner_text("#panel .pbody")
-        if "on the family's word" not in t or ("shown as uncertain" in t) != any(y["dead"] for y in pg.evaluate("""i => { const p = FAMILY.people.find(q => q.id === i); return p.told.map(s => ({ dead: !FAMILY.people.find(q => q.id === p[s]).living })); }""", x["kid"])):
+        if "on the family's word" not in t or ("shown as uncertain" in t) != any(y["dead"] for y in pg.evaluate("""i => { const p = FAMILY.people.find(q => q.id === i); return p.told.map(s => ({ dead: !FAMILY.people.find(q => q.id === (p[s] || s)).living })); }""", x["kid"])):
             problems.append(f"{tag}: the panel of {x['kid']} does not say that a link rests on the family's word")
         shot("family-word"); pg.keyboard.press("Escape")
+    # someone told by the family says so, another name is on the panel and finds the person, and the panel shows a parent beyond the two on the chart
+    for x in pg.evaluate("FAMILY.people.filter(p => p.status === 'told').map(p => p.id)")[:3]:
+        person(x); t = pg.inner_text("#panel .pbody"); pg.keyboard.press("Escape")
+        if "Told by the family" not in t or "Confirmed" in t: problems.append(f"{tag}: the panel of {x} does not say that it is told by the family")
+    for x in pg.evaluate("FAMILY.people.filter(p => (p.other_names || []).length).map(p => ({ id: p.id, n: p.other_names[0].name }))")[:3]:
+        find(pg, x["n"], x["id"]); t = pg.inner_text("#panel .pbody"); pg.keyboard.press("Escape")
+        if x["n"] not in t: problems.append(f"{tag}: the panel of {x['id']} does not show the other name {x['n']}")
+    for x in pg.evaluate("FAMILY.people.filter(p => (p.other_parents || []).length).map(p => ({ id: p.id, n: FAMILY.people.find(q => q.id === p.other_parents[0].id).name }))")[:3]:
+        person(x["id"]); t = pg.inner_text("#panel .pbody"); shot("other-parents"); pg.keyboard.press("Escape")
+        if x["n"] not in t: problems.append(f"{tag}: the panel of {x['id']} does not show the other parent {x['n']}")
     pg.click("#tabs a[data-view=tree]")
-    if pg.evaluate("(r => ['father', 'mother'].some(a => { const p = FAMILY.people.find(q => q.id === r[a]); return p && ((r.told || []).includes(a) && !p.living || (p.told || []).some(s => !FAMILY.people.find(q => q.id === p[s]).living)); }))(FAMILY.people.find(p => p.id === FAMILY.root))") \
+    if pg.evaluate("(r => ['father', 'mother'].some(a => { const p = FAMILY.people.find(q => q.id === r[a]); return p && ((r.told || []).includes(a) && !p.living || (p.told || []).some(s => p[s] && !FAMILY.people.find(q => q.id === p[s]).living)); }))(FAMILY.people.find(p => p.id === FAMILY.root))") \
             and not pg.locator("#view-tree .dash").count(): problems.append(f"{tag}: a link on the family's word is not drawn as uncertain")
     c.close()
 

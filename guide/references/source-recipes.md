@@ -1,115 +1,111 @@
 # Source recipes
 
-Where to look, and the search addresses and tricks that worked in the project this process comes from. They lean towards the United States, England and Ireland. For anywhere else, start with the last section. They were true when written, so if one fails, note it and move on.
+Where to look, for a family from anywhere. Work from the top down: which **kinds of record** could name the people you want, then **who holds them** for that place and those years, and only then which site or office. No family has every kind, and none of them is the normal one.
 
-## What opens without an account, and what does not
+`sources-by-place.md` has short entry points for some countries and communities. Open it only for a place or community that this family belongs to.
 
-| Access | Where | What it is good for |
-|---|---|---|
-| **Open, no account** | archive.org: census film and state indexes, many put there by Reclaim the Records | Census pages 1790 to 1930, births, marriages and deaths by state |
-| | National Archives catalog, `https://catalog.archives.gov`, and its 1940 and 1950 census sites | Census, draft cards, naturalisations, passenger lists |
-| | Chronicling America, `https://www.loc.gov/collections/chronicling-america/`, and state newspaper sites | Obituaries, weddings, local news |
-| | Find a Grave and BillionGraves, for reading. They often block automated reading | Burial places, dates, family plots, stones |
-| | National archives abroad, for example Norway's Digitalarkivet | Parish books and censuses, often as page images |
-| | Local library, county and historical society sites | Obituary indexes, cemetery lists, town histories |
-| | FamilySearch's public ancestor pages, see below | Quick leads to parents, spouses and children |
-| **Free account, the person signs in** | FamilySearch record images and indexes. On the real trees this one account unlocked more than everything else together | Nearly every kind of record, for a great many countries |
-| | AmericanAncestors, `https://www.americanancestors.org`, guest access | New England records and genealogies |
-| **Paid** | Ancestry, Newspapers.com, MyHeritage, Findmypast and similar. Ask before anything costs money | Directories, newspapers, certificates. Many public libraries give free access inside the building |
+**Two things to learn first.** The naming custom: a family name written first, two family names, a patronymic that changes each generation, a farm or village name, a religious name shared by a whole community, a birth name kept for life, a new name on arrival. It decides what a matching name is worth. And the place: what it was called then, who governed it, and which language its clerks wrote.
 
-**The order that works.** Build as much as you can from the open sources. Then give the person a short list of what a sign-in would unlock, and for whom, and let them choose.
+## 1. The kinds of record
 
-**How to read a site that needs a sign-in.** If you have a browser tool that works in the person's own browser, they sign in and you read there. If not, the person is your eyes: you give one exact link, and they paste the text or send a screenshot. `access-and-humans.md` says how to ask.
+**What the family holds, and what the elders know.** Certificates, letters, passports, marked photographs, religious books with family pages and funeral booklets can prove links. Memory says where to look.
+*Who holds it:* relatives, often one on another branch or in the home country. *Watch for:* who wrote a thing down, and when.
 
-**Save the picture while you are there.** Download the image, or take a screenshot of the entry through your browser tool, from whichever site you are on, and note the address. If you cannot, ask the person for a screenshot. `research-playbook.md`, section 6, has the steps.
+**Civil registration.** Births, marriages and deaths, often with parents.
+*Who holds it:* a national, regional or local registry, with older books in an archive. *Find it:* the year registration began there. Look for margin notes and for the papers filed with a marriage. *Watch for:* certificates that name no parents, late registration, and certificates reissued after an adoption or a correction, which name the legal parents.
 
-**If a page will not load for you,** it may need a real browser, or your tool may block the address. Try the browser tool, then a web search for the same record elsewhere, then the person.
+**Household, population and tax lists.** Censuses, residence and household registers, tax and voters' lists. They show who lived together, with ages and birthplaces.
+*Who holds it:* national or regional archives, and often the town for residence registers. *Find it:* list every one made there in the person's lifetime. *Watch for:* guessed ages, people counted without a name, and relationships given to the head of the house only.
 
-## FamilySearch's public ancestor pages (no account)
+**Registers of a religious or ethnic community.** Births, namings, baptisms, marriages, burials and memberships, often with parents, and with witnesses or sponsors who tend to be relatives.
+*Who holds it:* the congregation, the body above it, a mission society, or the state, which often took over or copied the books. *Find it:* which community served that place, and where its old books went. They are often on the community's own site, where an ordinary search does not reach. *Watch for:* outsiders' spellings and labels. Never assume a faith from a name.
+
+**Lineage and clan records.** Clan and lineage books, a priest's or genealogist's register, pedigrees kept with land or a title. They can carry a line over many generations.
+*Who holds it:* a senior branch of the family, an ancestral hall or shrine, hereditary keepers, a national library, a FamilySearch film. *Find it:* the home village and the family name, in the original script. *Watch for:* people left out, often daughters and adopted children, and the join to our person, which has to be proved first.
+
+**Migration, border, passport and naturalisation files.** The home place, the nearest relative, who travelled together.
+*Who holds it:* the national archives at both ends of the journey, ports, resettlement boards and aid societies. Newer files come from the immigration authority on request. *Watch for:* a name, age or relationship given to satisfy a rule.
+
+**Military and service files.** Birth, next of kin, movements, and in pension files marriages and children.
+*Who holds it:* national or military archives, including those of a colonial or occupying power. *Find it:* which army could have called on a person of that age and place. *Watch for:* ages changed to join or to stay out.
+
+**Land, notary, court and probate files.** Heirs, widows, guardians, sales between relatives, and disputes that recite a family tree.
+*Who holds it:* land offices, notarial archives, courts, estate archives. *Find it:* who granted land and settled estates there. Search the landlord and the neighbours too. *Watch for:* people listed as property.
+
+**Burials, gravestones and funeral records.** Dates, spouses, children, and on many stones a father's name or a village.
+*Who holds it:* cemeteries, burial and cremation registers, burial societies, funeral homes, volunteer photograph sites. *Find it:* start with the community's own ground, and look at the graves beside it. *Watch for:* customs that leave no grave.
+
+**Newspapers and community publications.** Marriages, deaths, arrivals, searches for lost relatives, work.
+*Who holds it:* national and regional libraries and their newspaper sites, community and religious presses. *Find it:* look for papers in the family's own language as well as the big local one, and search by street, trade and village. *Watch for:* living people among the survivors.
+
+**School, work, union and association records.** Age, a parent or guardian, a home address or village.
+*Who holds it:* schools, company and railway archives, unions, professional bodies, hometown and mutual aid societies. *Find it:* from the trade and the town.
+
+**Records of persecution, enslavement, displacement and war.** Victims' lists and witness testimony, memorial books, camp and displaced persons' files, compensation claims, estate inventories, papers of freed people, notices seeking lost relatives. They name people whom other records left out.
+*Who holds it:* memorials, tracing services, national archives, universities, community projects. *Watch for:* the person's wishes. Ask before searching, and tell the owner first, in private. A first name in an inventory is a lead until more ties it to ours.
+
+**Printed and compiled histories.** A family genealogy, a town, village or community history, a thesis. They can carry an old line far.
+*Who holds it:* the Internet Archive, national and university libraries, local societies. *Find it:* the family name with "genealogy", or the place with "history", in its own language. *Watch for:* books that copy each other or show no sources.
+
+**DNA.** A match says that two people are related and never how. It can support a link that records already suggest. The playbook, section 3, has the rules.
+*Who holds it:* the person who took the test. Matches are living people, so agree first what may be looked at.
+
+## 2. How to find who holds it, for any place and period
+
+1. **The FamilySearch wiki,** `https://www.familysearch.org/en/wiki/`, for the country and then the district. It says which registers exist, from which year, who holds them and whether they are online.
+2. **The national archive,** by its name in its own language, and its guide for family historians. Where borders moved, look at every country that governed the place.
+3. **The regional, state or city archive.** Much is online only there.
+4. **The national library,** for newspapers, directories, local histories and lineage books.
+5. **The archive of the religious body,** and of any mission that worked there.
+6. **Local historical and genealogical societies,** museums and public libraries, with their small sites and home-made indexes.
+7. **Specialist societies for the community,** wherever it now lives.
+
+Search in the family's language, with the native spelling and script, and then in the spellings a foreign clerk might have used.
+
+**Closed records.** A register closed by a privacy law is often open to a direct descendant. Say which office holds it and what proof of descent it asks for, and have the person send the request.
+
+**Lost records.** Where an archive burned or a register never existed, say so, and look for what stands in for it: a second copy, a later certificate, a compensation file.
+
+## 3. Worldwide starting points
+
+### FamilySearch's public ancestor pages (no account)
 
 - One person: `https://ancestors.familysearch.org/en/<person ID>`, where the ID looks like `XXXX-XXX`. Search by name at `https://ancestors.familysearch.org/en/search`, which needs a real browser. A web search for the name, a year and "ancestors.familysearch.org" often finds the page too.
 - They show parents, spouse, children and the titles of the sources attached, for people who have died.
-- **Treat them as leads to check.** They come from the shared tree, which anyone can edit. On one real tree they pointed to the right parents for 78 of 81 links, and dates or places differed on about half. So they are a fast way to learn which record to look for, and the record is what proves it.
-- The source titles are the most useful part. Look for the same census, register or certificate on an open archive.
+- **Treat them as leads to check.** They come from the shared tree, which anyone can edit. On one real tree they pointed to the right parents for 78 of 81 links, and dates or places differed on about half. The source titles are the most useful part: they say which record to look for.
 
-## FamilySearch records (free account needed)
+### FamilySearch records (free account needed)
 
+- Coverage differs widely, so look at the wiki page for the country first.
 - Search by address, which is surer than the form:
-  `https://www.familysearch.org/en/search/record/results?q.givenName=Anna&q.surname=Lindqvist&q.birthLikePlace=Minnesota&q.birthLikeDate.from=1890&q.birthLikeDate.to=1894`
+  `https://www.familysearch.org/en/search/record/results?q.givenName=Cornelius&q.surname=Quillfeather&q.birthLikePlace=Bristol&q.birthLikeDate.from=1886&q.birthLikeDate.to=1890`
 - Results load a second or two after the page. Other parts to add: `q.fatherGivenName`, `q.fatherSurname`, `q.motherGivenName`, `q.motherSurname`, `q.spouseGivenName`, `q.spouseSurname`, `q.residencePlace`, `q.residenceDate.from` and `.to`, `q.deathLikePlace`, `q.deathLikeDate.from` and `.to`, `q.marriageLikePlace`, `q.marriageLikeDate.from` and `.to`, `q.anyPlace`. Add `.exact=on` after a name, as in `q.surname.exact=on`, for exact spelling, and `f.collectionId=<number>` to stay in one collection.
 - A record page looks like `https://www.familysearch.org/ark:/61903/1:1:XXXX` and usually links to the image. Cite that address with the collection, film and image number.
 - Registers with no index are browsed from the Catalog, `https://www.familysearch.org/en/search/catalog`, by place. A key icon means the film opens only at one of their centres.
-- The shared Family Tree and the "Genealogies" are other people's work, so they are leads only.
 - Some handwritten collections can be searched by their full text at `https://www.familysearch.org/en/search/full-text`.
+- The shared Family Tree and the "Genealogies" are other people's work, so they are leads only.
 
-## Census and other film on archive.org
+### The Internet Archive (no account)
 
-- Search archive.org for the census year, state and county, or for "soundex 1920 Ohio". Population schedules 1790 to 1930 and the 1880, 1900 and 1920 name indexes are there.
-- One page: `https://archive.org/download/<item-id>/page/n<number>_w1600.jpg`. If that address fails, use the enlarged piece below with `pct:0,0,100,100`.
-- A reel covers a county, in order of town. The town is written at the top of each page, so jump ahead in steps of 20 or 50 images until the town appears, then read page by page. Where a Soundex index exists (1880, 1900, 1920) it gives the sheet number.
-- An enlarged piece, as percentages of the page: `https://iiif.archive.org/iiif/<item-id>$<number>/pct:x,y,w,h/1270,/0/default.jpg`
-- Find a reel by the census year, state and county, for example "12th census of population 1900 Ohio". Note the item id of each one you use in the shared brief.
+- Search `https://archive.org` for the family name and "genealogy", the place and "history", or the record and the year. It holds books in many languages, and microfilm of records.
 - The full text of a book: `https://archive.org/stream/<item-id>/<item-id>_djvu.txt`. If the file has another name, `https://archive.org/metadata/<item-id>` lists them.
-- One page of a book, to look at and to save: `https://archive.org/details/<item-id>/page/<n>/mode/1up`. Here `<n>` is the printed page number. The image number in the other two addresses counts every scan from the cover, so it runs a few pages ahead.
-- Printed genealogies and town histories: search archive.org for the surname and "genealogy", or the town and "history". These are the way into the old lines.
-- The name indexes are filed by Soundex code, which is the first letter and three digits for the consonants that follow. Lindqvist is L532 and Quillfeather is Q413.
+- One page of a book, to look at and to save: `https://archive.org/details/<item-id>/page/<n>/mode/1up`. Here `<n>` is the printed page number.
+- One page as a picture: `https://archive.org/download/<item-id>/page/n<number>_w1600.jpg`. This number counts every scan from the cover, so it runs a few pages ahead.
+- An enlarged piece, as percentages of the page: `https://iiif.archive.org/iiif/<item-id>$<number>/pct:x,y,w,h/1270,/0/default.jpg`. If the page address fails, use this with `pct:0,0,100,100`.
+- On a long film the place is often written at the top of each page. Jump ahead in steps of 20 or 50 images until it appears, then read page by page.
 
-## Later United States censuses
+### National archives and libraries
 
-- 1950, by name: `https://1950census.archives.gov/search/?state=MN&county=St.%20Louis&name=Lindqvist`. Independent cities count as their own county.
-- The 1950 result pages are huge, so read them in small pieces. It can also be searched by enumeration district.
-- 1940: `https://1940census.archives.gov`, by enumeration district once you know a street.
+Most have a catalogue that can be searched from anywhere, and many have page images. Search for "national archives" and "national library" with the country, in its own language.
 
-## State and province indexes
+## 4. Getting in, and getting the picture
 
-Every American state and Canadian province keeps its own births, marriages and deaths, and what is online differs widely. Search for the state's archives, its historical society and its health department. Some free ones to know:
+- **Find out first where this family's records are.** If most of them need a free account, ask the person about it at the start.
+- **Reading a site that needs a sign-in.** If you have a browser tool that works in the person's own browser, they sign in and you read there. If not, the person is your eyes: you give one exact link, and they paste the text or send a screenshot. `access-and-humans.md` says how to ask.
+- **Paid sites** are often free inside a public library. Ask before anything costs money.
+- **If a page will not load for you,** try the browser tool, then a web search for the same record elsewhere, then the person.
+- **Save the picture while you are there,** and note the address. `research-playbook.md`, section 6, has the steps.
 
-- **Missouri** has images of death certificates from 1910, naming parents, at the Secretary of State's site. **West Virginia** has births, marriages and deaths with images at its archives. **Arizona** has birth and death certificates with images.
-- **Minnesota, Illinois, Ohio, Washington** and many others have name indexes at the state archives or historical society, from which a certificate can be ordered.
-- **New England and New York.** Several states have an index online with name, town, date, volume and page, and usually no parents. For New York, deaths outside the city from 1957 are open data at `https://health.data.ny.gov/resource/vafa-pf2s.json`, by name, and earlier indexes are page images on archive.org, alphabetical within each year. Maine marriages and deaths are at `https://www.mainegenealogy.net`, which opens with a plain web fetch.
-- **Reclaim the Records** has put many state indexes on archive.org. Search there for the state, the event and the year.
-
-## Newspapers
-
-- **Old Fulton NY Post Cards,** `https://fultonhistory.com/Fulton.html`, holds millions of pages, mostly from New York State. It is slow, tends to work only in a person's own browser, and wants one search at a time. Put exact phrases in quotes, and use `Lindqvist w/15 "Harbour street"` for words near each other. It gives no page address, so cite the file name and a phrase that finds it again.
-- **State newspaper projects.** Many states have a free site of their own, such as NYS Historic Newspapers, `https://nyshistoricnewspapers.org`, and HRVH for the Hudson valley, `https://news.hrvh.org`. Search for the state and "historic newspapers".
-- **Google News Archive** has old issues of some American and Canadian papers. `https://news.google.com/newspapers?nid=<nid>&dat=YYYYMMDD&printsec=frontpage`, where nid is the paper's own code.
-- **Chronicling America,** `https://www.loc.gov/collections/chronicling-america/`, at the Library of Congress, for the rest of the country.
-
-## England, Ireland and Spain
-
-- FreeBMD, `https://www.freebmd.org.uk`. Births from late 1911 show the mother's maiden name, which finds brothers and sisters. FreeCEN has censuses and FreeREG parish registers.
-- Lancashire Online Parish Clerks, `https://www.lan-opc.org.uk`. Marriages give fathers' names and work.
-- Irish civil and church records, `https://www.irishgenealogy.ie`. The 1901 and 1911 censuses, `https://nationalarchives.ie`. Catholic registers as page images, `https://registers.nli.ie`.
-- PARES, `https://pares.cultura.gob.es`, including its migration portal.
-- Steve Morse's one-step pages, `https://stevemorse.org`, search the ship lists better than the ship sites do. The lists name the last residence and the nearest relative left behind.
-
-## Church archives
-
-Church books often hold what the civil records lack: a baptism usually names both parents and the godparents, who tend to be relatives. They sit under the church body, where an ordinary search does not find them. Which archive matters depends entirely on the family, so work it out each time:
-
-1. What was the family's faith, and which parish or congregation served the place where they lived?
-2. Which body keeps that parish's old books: a diocese or archdiocese, a conference, a synod, a meeting, a national church archive?
-3. Search for that body by name with "archives" and "sacramental records" or "parish registers". The FamilySearch wiki page for the place says which registers exist, from which year, who holds them and whether they are online.
-4. Many are online as page images to browse parish by parish, sometimes on a genealogy site and sometimes on the church's own. Where they are not, the archive usually answers a letter, which the person sends.
-
-## Burials
-
-- `https://www.interment.net`, the county GenWeb cemetery lists, BillionGraves and Find a Grave. A family plot shows who belongs together. If a site blocks you, the person can look and send a screenshot.
-
-## Anywhere else
-
-The addresses below are well known, and they have not been tried in this project, so check them first.
-
-- **Any country.** Look in the FamilySearch wiki, `https://www.familysearch.org/en/wiki/`, for the country and then the district. It says which registers exist, from which year, who holds them and whether they are online. Then search for the national archives and the regional archive by name.
-- **Norway** Digitalarkivet, **Sweden** Riksarkivet, **Denmark** Rigsarkivet, **Finland** the National Archives and Hiski: free page images of parish books.
-- **France** departmental archives, **Belgium** the State Archives, **Netherlands** Open Archives and WieWasWie, **Italy** Antenati, **Portugal** Tombo and the district archives: civil and church registers, mostly free.
-- **Germany** Archion (paid) and Matricula (free, Catholic, also Austria and Slovenia), **Poland** Geneteka and Szukaj w Archiwach, **Czechia** the regional archives.
-- **Canada** Library and Archives Canada, **Australia** Trove and the state registries, **New Zealand** Papers Past.
-- **Latin America and the Philippines** FamilySearch has the most by far, often as images with no index.
-- **Jewish families** JewishGen and Yad Vashem. **African American families** the Freedmen's Bureau records, the 1870 census as the first to name most families, and estate papers before it.
-- **Africa, the Middle East and much of Asia.** Written civil registers may start late or not be public. Clan and lineage books, temple, mosque and church registers, land papers and recorded interviews with the oldest relatives carry more. Treat each by the same grades.
-
-Learn the naming custom first: patronymics that change each generation, farm names, two surnames, a family name written first, or a birth name kept for life. It decides what a matching surname is worth.
+These addresses were true when written. If one fails, note it and move on.
 
 End of source-recipes.md

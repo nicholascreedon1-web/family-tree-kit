@@ -1,6 +1,6 @@
 # Letting relatives add their own side
 
-**This is optional, and most families never need it.** Relatives can always tell the owner what they know, and you can research it with the owner. A cousin with other grandparents can have their lines researched in the same project. This page is for families where someone else wants to do their own research, with their own assistant, on the same tree.
+**This is optional, and most families never need it.** Relatives can always tell the owner what they know, and you can research it with the owner. A cousin with other ancestors can have their lines researched in the same project. This page is for families where someone else wants to do their own research, with their own assistant, on the same tree.
 
 There are two ways. The first needs nothing but messages between relatives.
 
