@@ -13,6 +13,7 @@ You, the session the person talks to, write **one shared brief** that every agen
 | Orchestrator | One: you | Interviews, plans the lines, writes the briefs, merges the results, reports in plain words. Does not check its own research |
 | Researcher | One for each line or stuck person, in parallel | Finds records, saves a picture of each, writes notes that open with a generation table |
 | Checker | One or more, never one that did the research | Sees claims, citations and pictures only. Opens every record again and tries to break each claim |
+| Search-harder agent | One for every line that stops, without being asked | Has not worked on the line. Gets the table and what was tried, and goes where the records of this family would really be kept: the church's own archive, the old country's archives in its own language, the town, the neighbours. On the strongest model |
 | Adjudicator | Only when needed | Rules when new evidence contradicts a confirmed fact (`guide/references/adjudicator.md`) |
 | Writer and builder | One, often you | Writes the data, biographies, stories and summary from what survived, puts the pictures on the tree, runs the build, looks at the result |
 
@@ -45,6 +46,8 @@ This is the order that worked. Skip what does not apply, and repeat a wave when 
 
 **After waves 1 to 5, always a verify pass** (`docs/briefs/checker-task.md`). On the real trees about one claim in three was corrected or graded down. A mistake at the bottom wastes everything built on it, so do not start on a generation before the one below it is checked.
 
+**Before any line is reported as stopped, send the search-harder agent at it** (`docs/briefs/search-harder-task.md`). Do this yourself after every wave, for every line that stopped. The person should never have to say "search harder". On the real trees those second efforts found a diocese's registers in Spain and an archdiocese's baptism books in Massachusetts, and each opened a whole line.
+
 **After every wave,** put what survived on the tree. Proven goes in as confirmed, likely shows as uncertain, compiled shows as compiled, and leads stay in the notes. Build, show the person, tell them where each line stopped, and ask where to push next.
 
 Pictures are not only for wave 6. Every researcher saves one of each record while it is open, and wave 6 fills the holes.
@@ -56,6 +59,7 @@ Pictures are not only for wave 6. Every researcher saves one of each record whil
 | `docs/briefs/shared-brief.md` | Everyone. Fill it in once and keep it up to date |
 | `docs/briefs/wave-goals.md` | The goal line and the extra paragraph for each kind of wave |
 | `docs/briefs/researcher-task.md` | One researcher's task message |
+| `docs/briefs/search-harder-task.md` | The second effort on every line that stops |
 | `docs/briefs/checker-task.md` | The verify pass |
 | `docs/briefs/picture-capture-task.md` | The picture pass |
 | `docs/briefs/stories-and-fact-check-task.md` | Writing the stories and the summary, and checking them |
