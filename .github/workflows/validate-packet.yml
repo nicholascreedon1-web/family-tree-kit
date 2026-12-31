@@ -4,9 +4,13 @@
 # only read, and nothing in it is ever run. There are no secrets here beyond the short-lived token GitHub gives every run.
 name: Validate packet
 
+# It runs only for pull requests that touch packets/. Other pull requests, such as changes to the kit itself, are not contributions,
+# and the maintainer's own run checks every pull request again before it takes anything in.
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "packets/**"
 
 permissions:
   contents: read
